@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">FamilyFlow</string>
+    <string name="app_title">FamilyFlow</string>
+    <string name="email_hint">Email</string>
+    <string name="password_hint">Jelszó</string>
+    <string name="login_button">Bejelentkezés</string>
+</resources>
