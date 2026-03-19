@@ -12,6 +12,9 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.FamilyFlow">
         <activity
+            android:name=".ui.events.EventDetailActivity"
+            android:exported="false" />
+        <activity
             android:name=".ui.family.FamilyMembersActivity"
             android:exported="false" />
         <activity

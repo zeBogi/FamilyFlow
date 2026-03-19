@@ -1,85 +1,75 @@
 package com.zerenyi.familyflow.ui.events
 
+import android.content.Intent
 import android.os.Bundle
 import android.widget.ArrayAdapter
+import android.widget.Button
 import android.widget.ListView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.ViewModelProvider
 import com.zerenyi.familyflow.R
-import android.content.Intent
-import android.widget.Button
-import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.firestore.FirebaseFirestore
+import com.zerenyi.familyflow.viewmodel.EventsViewModel
 
 class EventsActivity : AppCompatActivity() {
 
-    private val db = FirebaseFirestore.getInstance()
-    private val auth = FirebaseAuth.getInstance()
-
     private lateinit var listEvents: ListView
+    private lateinit var viewModel: EventsViewModel
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_events)
 
+        // ListView
         listEvents = findViewById(R.id.listEvents)
 
+        // + Esemény gomb
         val addEventButton = findViewById<Button>(R.id.btnAddEvent)
-
         addEventButton.setOnClickListener {
-
             val intent = Intent(this, AddEventActivity::class.java)
             startActivity(intent)
+        }
 
+        // ✅ ViewModel inicializálás
+        viewModel = ViewModelProvider(this)[EventsViewModel::class.java]
+
+        // ✅ Observer (adat figyelése)
+        viewModel.events.observe(this) { eventList ->
+
+            val displayList = eventList.map {
+                "${it.date} - ${it.time} - ${it.title}"
+            }
+
+            val adapter = ArrayAdapter(
+                this,
+                android.R.layout.simple_list_item_1,
+                displayList
+            )
+
+            listEvents.adapter = adapter
+        }
+
+        // ✅ Klikk esemény → detail screen
+        listEvents.setOnItemClickListener { _, _, position, _ ->
+
+            val event = viewModel.events.value?.get(position)
+
+            if (event != null) {
+
+                val intent = Intent(this, EventDetailActivity::class.java)
+
+                intent.putExtra("title", event.title)
+                intent.putExtra("date", event.date)
+                intent.putExtra("time", event.time)
+                intent.putExtra("description", event.description)
+
+                startActivity(intent)
+            }
         }
     }
 
     override fun onResume() {
         super.onResume()
-        loadEvents()
-    }
-
-    private fun loadEvents() {
-
-        val userId = auth.currentUser?.uid ?: return
-
-        db.collection("users")
-            .document(userId)
-            .get()
-            .addOnSuccessListener { userDoc ->
-
-                val familyId = userDoc.getString("familyId") ?: return@addOnSuccessListener
-
-                db.collection("families")
-                    .document(familyId)
-                    .collection("events")
-                    .get()
-                    .addOnSuccessListener { result ->
-
-                        val eventNames = mutableListOf<String>()
-
-                        for (doc in result) {
-
-                            val title = doc.getString("title")
-                            val date = doc.getString("date")
-                            val time = doc.getString("time")
-
-                            if (title != null && date != null && time != null) {
-                                eventNames.add("$date - $time - $title")
-                            }
-
-                            if (title != null) {
-                                eventNames.add(title)
-                            }
-                        }
-
-                        val adapter = ArrayAdapter(
-                            this,
-                            android.R.layout.simple_list_item_1,
-                            eventNames
-                        )
-
-                        listEvents.adapter = adapter
-                    }
-            }
+        // 🔄 adatok újratöltése
+        viewModel.loadEvents()
     }
 }
