@@ -11,6 +11,24 @@
         android:layout_height="wrap_content"
         android:hint="Név" />
 
+    <EditText
+        android:id="@+id/etBreed"
+        android:hint="Fajta"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+
+    <EditText
+        android:id="@+id/etBirthDate"
+        android:hint="Születési dátum"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+
+    <EditText
+        android:id="@+id/etNote"
+        android:hint="Megjegyzés"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+
     <Button
         android:id="@+id/btnSave"
         android:text="Mentés"

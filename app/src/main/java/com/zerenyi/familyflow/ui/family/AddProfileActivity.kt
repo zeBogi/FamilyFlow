@@ -12,6 +12,9 @@ import com.zerenyi.familyflow.model.Profile
 class AddProfileActivity : AppCompatActivity() {
 
     private lateinit var etName: EditText
+    private lateinit var etBreed: EditText
+    private lateinit var etBirthDate: EditText
+    private lateinit var etNote: EditText
     private lateinit var btnSave: Button
 
     private var profileId: String? = null
@@ -26,12 +29,23 @@ class AddProfileActivity : AppCompatActivity() {
         etName = findViewById(R.id.etName)
         btnSave = findViewById(R.id.btnSave)
 
+        etBreed = findViewById(R.id.etBreed)
+        etBirthDate = findViewById(R.id.etBirthDate)
+        etNote = findViewById(R.id.etNote)
+
         // 🔥 type intentből jön
         type = intent.getStringExtra("type") ?: "child"
 
         profileId = intent.getStringExtra("profileId")
 
         val existingName = intent.getStringExtra("name")
+        val existingBreed = intent.getStringExtra("breed")
+        val existingBirthDate = intent.getStringExtra("birthDate")
+        val existingNote = intent.getStringExtra("note")
+
+        if (existingBreed != null) etBreed.setText(existingBreed)
+        if (existingBirthDate != null) etBirthDate.setText(existingBirthDate)
+        if (existingNote != null) etNote.setText(existingNote)
 
         if (existingName != null) {
             etName.setText(existingName)
@@ -44,6 +58,9 @@ class AddProfileActivity : AppCompatActivity() {
 
     private fun saveProfile() {
         val name = etName.text.toString()
+        val breed = etBreed.text.toString()
+        val birthDate = etBirthDate.text.toString()
+        val note = etNote.text.toString()
 
         if (name.isEmpty()) {
             Toast.makeText(this, "Adj meg nevet", Toast.LENGTH_SHORT).show()
@@ -53,9 +70,13 @@ class AddProfileActivity : AppCompatActivity() {
         val familyId = intent.getStringExtra("familyId") ?: return
 
         val profile = Profile(
+            id = profileId ?: "",
             familyId = familyId,
             name = name,
-            type = type
+            type = type,
+            breed = breed,
+            birthDate = birthDate,
+            note = note
         )
 
         if (profileId == null) {

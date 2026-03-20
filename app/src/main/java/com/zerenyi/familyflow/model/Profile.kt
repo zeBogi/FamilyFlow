@@ -5,5 +5,9 @@ data class Profile(
     val familyId: String = "",
     val userId: String? = null,
     val type: String = "",
-    val name: String = ""
+    val name: String = "",
+
+    val breed: String = "",          // fajta
+    val birthDate: String = "",      // születési dátum
+    val note: String = ""            // megjegyzés
 )

@@ -30,9 +30,9 @@ class PetsActivity : AppCompatActivity() {
             return
         }
 
-        loadPets()
+        loadPets() // 🔥 első betöltés
 
-        // 🔥 FAB IDE KELL
+        // 🔥 FAB
         val fab = findViewById<com.google.android.material.floatingactionbutton.FloatingActionButton>(R.id.fabAddPet)
 
         fab.setOnClickListener {
@@ -45,7 +45,7 @@ class PetsActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        loadPets()
+        loadPets() // 🔥 visszatéréskor frissít
     }
 
     private fun loadPets() {
@@ -66,7 +66,27 @@ class PetsActivity : AppCompatActivity() {
                 names
             )
 
+            // 🔥 EZ HIÁNYZOTT
             listPets.adapter = adapter
+
+            // 🔥 DETAIL NAVIGÁCIÓ
+            listPets.setOnItemClickListener { _, _, position, _ ->
+
+                val selected = animals[position]
+
+                val intent = Intent(this, PetDetailActivity::class.java)
+                intent.putExtra("profileId", selected.id)
+                intent.putExtra("name", selected.name)
+                intent.putExtra("type", selected.type)
+                intent.putExtra("familyId", familyId)
+
+                // 🔥 EZ HIÁNYZOTT
+                intent.putExtra("breed", selected.breed)
+                intent.putExtra("birthDate", selected.birthDate)
+                intent.putExtra("note", selected.note)
+
+                startActivity(intent)
+            }
         }
     }
 }
