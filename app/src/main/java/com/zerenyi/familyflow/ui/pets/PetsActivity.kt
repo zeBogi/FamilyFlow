@@ -1,32 +1,45 @@
 package com.zerenyi.familyflow.ui.pets
 
+import android.content.Intent
 import android.os.Bundle
-import android.widget.ArrayAdapter
 import android.widget.ListView
+import android.widget.ArrayAdapter
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.zerenyi.familyflow.R
-import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.firestore.FirebaseFirestore
-import android.content.Intent
-import android.widget.Button
-import com.zerenyi.familyflow.ui.pets.PetsAdapter
+import com.zerenyi.familyflow.repository.ProfileRepository
 
 class PetsActivity : AppCompatActivity() {
 
-    private val db = FirebaseFirestore.getInstance()
-    private val auth = FirebaseAuth.getInstance()
+    private lateinit var listPets: ListView
+    private val repository = ProfileRepository()
+
+    private lateinit var familyId: String
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_pets)
 
-        val addPetButton = findViewById<Button>(R.id.btnAddPet)
+        listPets = findViewById(R.id.listPets)
 
-        addPetButton.setOnClickListener {
+        // ✅ familyId átvétele
+        familyId = intent.getStringExtra("familyId") ?: ""
 
-            val intent = Intent(this, AddPetActivity::class.java)
+        if (familyId.isEmpty()) {
+            Toast.makeText(this, "Nincs familyId!", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        loadPets()
+
+        // 🔥 FAB IDE KELL
+        val fab = findViewById<com.google.android.material.floatingactionbutton.FloatingActionButton>(R.id.fabAddPet)
+
+        fab.setOnClickListener {
+            val intent = Intent(this, com.zerenyi.familyflow.ui.family.AddProfileActivity::class.java)
+            intent.putExtra("type", "animal")
+            intent.putExtra("familyId", familyId)
             startActivity(intent)
-
         }
     }
 
@@ -37,44 +50,23 @@ class PetsActivity : AppCompatActivity() {
 
     private fun loadPets() {
 
-        val listPets = findViewById<ListView>(R.id.listPets)
+        repository.getProfiles(familyId) { profiles ->
 
-        val userId = auth.currentUser?.uid
+            val animals = profiles.filter {
+                it.type == "animal"
+            }
 
-        if (userId != null) {
+            val names = animals.map {
+                "${it.name} (Állat)"
+            }
 
-            db.collection("users")
-                .document(userId)
-                .get()
-                .addOnSuccessListener { userDoc ->
+            val adapter = ArrayAdapter(
+                this,
+                android.R.layout.simple_list_item_1,
+                names
+            )
 
-                    val familyId = userDoc.getString("familyId")
-
-                    if (familyId != null) {
-
-                        android.util.Log.d("PET_DEBUG", "Saving to FAMILY pets: $familyId")
-
-                        db.collection("families")
-                            .document(familyId)
-                            .collection("pets")
-                            .get()
-                            .addOnSuccessListener { result ->
-
-                                val petNames = mutableListOf<String>()
-
-                                for (doc in result) {
-                                    val name = doc.getString("name")
-                                    if (name != null) {
-                                        petNames.add(name)
-                                    }
-                                }
-
-                                val adapter = PetsAdapter(this, petNames)
-
-                                listPets.adapter = adapter
-                            }
-                    }
-                }
+            listPets.adapter = adapter
         }
     }
 }

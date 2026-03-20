@@ -14,7 +14,6 @@ import android.content.Intent
 import com.zerenyi.familyflow.ui.login.LoginActivity
 import com.zerenyi.familyflow.ui.pets.PetsActivity
 import com.zerenyi.familyflow.ui.events.EventsActivity
-import com.zerenyi.familyflow.ui.family.FamilyMembersActivity
 
 import android.content.ClipboardManager
 import android.content.ClipData
@@ -28,6 +27,9 @@ class FamilyDashboardActivity : AppCompatActivity() {
     private val db = FirebaseFirestore.getInstance()
 
     private var inviteCodeValue: String? = null
+
+    // ✅ EZ HIÁNYZOTT
+    private lateinit var familyId: String
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -48,9 +50,12 @@ class FamilyDashboardActivity : AppCompatActivity() {
                 .get()
                 .addOnSuccessListener { userDoc ->
 
-                    val familyId = userDoc.getString("familyId")
+                    // ✅ IDE MENTJÜK EL GLOBÁLISBA
+                    val fetchedFamilyId = userDoc.getString("familyId")
 
-                    if (familyId != null) {
+                    if (fetchedFamilyId != null) {
+
+                        familyId = fetchedFamilyId
 
                         db.collection("families")
                             .document(familyId)
@@ -89,7 +94,6 @@ class FamilyDashboardActivity : AppCompatActivity() {
             val intent = Intent(this, EventsActivity::class.java)
             intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
             startActivity(intent)
-
         }
 
         val membersButton = findViewById<Button>(R.id.btnMembers)
@@ -98,7 +102,6 @@ class FamilyDashboardActivity : AppCompatActivity() {
 
             val intent = Intent(this, FamilyMembersActivity::class.java)
             startActivity(intent)
-
         }
 
         val calendarButton = findViewById<Button>(R.id.btnCalendar)
@@ -106,6 +109,33 @@ class FamilyDashboardActivity : AppCompatActivity() {
         calendarButton.setOnClickListener {
             val intent = Intent(this, CalendarActivity::class.java)
             startActivity(intent)
+        }
+
+        val btnAddProfile = findViewById<Button>(R.id.btnAddProfile)
+
+        btnAddProfile.setOnClickListener {
+
+            // ⚠️ biztos ami biztos
+            if (::familyId.isInitialized) {
+                val intent = Intent(this, AddProfileActivity::class.java)
+                intent.putExtra("familyId", familyId)
+                startActivity(intent)
+            } else {
+                Toast.makeText(this, "Family még nem töltődött be!", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        val btnProfiles = findViewById<Button>(R.id.btnProfiles)
+
+        btnProfiles.setOnClickListener {
+
+            if (::familyId.isInitialized) {
+                val intent = Intent(this, ProfilesActivity::class.java)
+                intent.putExtra("familyId", familyId)
+                startActivity(intent)
+            } else {
+                Toast.makeText(this, "Family még nem töltődött be!", Toast.LENGTH_SHORT).show()
+            }
         }
 
         val logoutButton = findViewById<Button>(R.id.btnLogout)
@@ -125,8 +155,8 @@ class FamilyDashboardActivity : AppCompatActivity() {
         petsButton.setOnClickListener {
 
             val intent = Intent(this, PetsActivity::class.java)
+            intent.putExtra("familyId", familyId)
             startActivity(intent)
-
         }
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
