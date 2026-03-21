@@ -111,32 +111,7 @@ class FamilyDashboardActivity : AppCompatActivity() {
             startActivity(intent)
         }
 
-        val btnAddProfile = findViewById<Button>(R.id.btnAddProfile)
 
-        btnAddProfile.setOnClickListener {
-
-            // ⚠️ biztos ami biztos
-            if (::familyId.isInitialized) {
-                val intent = Intent(this, AddProfileActivity::class.java)
-                intent.putExtra("familyId", familyId)
-                startActivity(intent)
-            } else {
-                Toast.makeText(this, "Family még nem töltődött be!", Toast.LENGTH_SHORT).show()
-            }
-        }
-
-        val btnProfiles = findViewById<Button>(R.id.btnProfiles)
-
-        btnProfiles.setOnClickListener {
-
-            if (::familyId.isInitialized) {
-                val intent = Intent(this, ProfilesActivity::class.java)
-                intent.putExtra("familyId", familyId)
-                startActivity(intent)
-            } else {
-                Toast.makeText(this, "Family még nem töltődött be!", Toast.LENGTH_SHORT).show()
-            }
-        }
 
         val logoutButton = findViewById<Button>(R.id.btnLogout)
 

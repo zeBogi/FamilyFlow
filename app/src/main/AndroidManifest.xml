@@ -27,6 +27,9 @@
             android:name=".ui.family.FamilyMembersActivity"
             android:exported="false" />
         <activity
+            android:name=".ui.family.FamilyMemberDetailActivity"
+            android:exported="false" />
+        <activity
             android:name=".ui.family.JoinFamilyActivity"
             android:exported="false" />
         <activity

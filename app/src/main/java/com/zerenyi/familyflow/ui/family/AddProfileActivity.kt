@@ -1,13 +1,14 @@
 package com.zerenyi.familyflow.ui.family
 
 import android.os.Bundle
+import android.view.View
 import android.widget.Button
 import android.widget.EditText
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.zerenyi.familyflow.R
-import com.zerenyi.familyflow.repository.ProfileRepository
 import com.zerenyi.familyflow.model.Profile
+import com.zerenyi.familyflow.repository.ProfileRepository
 
 class AddProfileActivity : AppCompatActivity() {
 
@@ -27,29 +28,28 @@ class AddProfileActivity : AppCompatActivity() {
         setContentView(R.layout.activity_add_profile)
 
         etName = findViewById(R.id.etName)
-        btnSave = findViewById(R.id.btnSave)
-
         etBreed = findViewById(R.id.etBreed)
         etBirthDate = findViewById(R.id.etBirthDate)
         etNote = findViewById(R.id.etNote)
+        btnSave = findViewById(R.id.btnSave)
 
-        // 🔥 type intentből jön
         type = intent.getStringExtra("type") ?: "child"
-
         profileId = intent.getStringExtra("profileId")
+
+        // 🔥 HA GYEREK → mezők elrejtése
+        if (type == "child") {
+            etBreed.visibility = View.GONE   // csak ezt rejtjük el
+        }
 
         val existingName = intent.getStringExtra("name")
         val existingBreed = intent.getStringExtra("breed")
         val existingBirthDate = intent.getStringExtra("birthDate")
         val existingNote = intent.getStringExtra("note")
 
+        if (existingName != null) etName.setText(existingName)
         if (existingBreed != null) etBreed.setText(existingBreed)
         if (existingBirthDate != null) etBirthDate.setText(existingBirthDate)
         if (existingNote != null) etNote.setText(existingNote)
-
-        if (existingName != null) {
-            etName.setText(existingName)
-        }
 
         btnSave.setOnClickListener {
             saveProfile()
@@ -57,26 +57,33 @@ class AddProfileActivity : AppCompatActivity() {
     }
 
     private fun saveProfile() {
+
         val name = etName.text.toString()
-        val breed = etBreed.text.toString()
-        val birthDate = etBirthDate.text.toString()
-        val note = etNote.text.toString()
+        val familyId = intent.getStringExtra("familyId") ?: return
 
         if (name.isEmpty()) {
             Toast.makeText(this, "Adj meg nevet", Toast.LENGTH_SHORT).show()
             return
         }
 
-        val familyId = intent.getStringExtra("familyId") ?: return
-
         val profile = Profile(
-            id = profileId ?: "",
+                id = profileId ?: "",
             familyId = familyId,
             name = name,
             type = type,
-            breed = breed,
-            birthDate = birthDate,
-            note = note
+            breed = etBreed.text.toString(),
+            birthDate = etBirthDate.text.toString(),
+            note = etNote.text.toString()
+//            id = profileId ?: "",
+//            familyId = familyId,
+//            name = name,
+//            type = type,
+//            breed = if (type == "animal") etBreed.text.toString() else "",
+//
+//            birthDate = if (type == "animal") etBirthDate.text.toString() else "",
+//            note = if (type == "animal") etNote.text.toString() else ""
+
+
         )
 
         if (profileId == null) {
@@ -85,7 +92,7 @@ class AddProfileActivity : AppCompatActivity() {
             repository.updateProfile(familyId, profileId!!, profile)
         }
 
-        Toast.makeText(this, "Profil mentve", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, "Mentve", Toast.LENGTH_SHORT).show()
         finish()
     }
 }
