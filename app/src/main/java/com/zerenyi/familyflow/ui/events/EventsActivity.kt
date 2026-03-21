@@ -57,6 +57,8 @@ class EventsActivity : AppCompatActivity() {
 
                 val intent = Intent(this, EventDetailActivity::class.java)
 
+                intent.putExtra("eventId", event.id)
+                intent.putExtra("familyId", event.familyId)
                 intent.putExtra("title", event.title)
                 intent.putExtra("date", event.date)
                 intent.putExtra("time", event.time)

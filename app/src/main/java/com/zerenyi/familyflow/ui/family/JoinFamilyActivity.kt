@@ -1,5 +1,6 @@
 package com.zerenyi.familyflow.ui.family
 
+import android.content.Intent
 import android.os.Bundle
 import android.widget.Button
 import android.widget.EditText
@@ -8,8 +9,6 @@ import androidx.appcompat.app.AppCompatActivity
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.zerenyi.familyflow.R
-import android.content.Intent
-import com.zerenyi.familyflow.ui.family.FamilyDashboardActivity
 
 class JoinFamilyActivity : AppCompatActivity() {
 
@@ -25,11 +24,10 @@ class JoinFamilyActivity : AppCompatActivity() {
 
         joinButton.setOnClickListener {
 
-            val code = inviteCodeInput.text.toString()
+            val code = inviteCodeInput.text.toString().trim()
             val userId = auth.currentUser?.uid
 
             if (code.isEmpty() || userId == null) {
-
                 Toast.makeText(this, "Adj meg család kódot!", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
@@ -40,7 +38,6 @@ class JoinFamilyActivity : AppCompatActivity() {
                 .addOnSuccessListener { documents ->
 
                     if (documents.isEmpty) {
-
                         Toast.makeText(this, "Hibás kód!", Toast.LENGTH_SHORT).show()
                         return@addOnSuccessListener
                     }
@@ -49,15 +46,44 @@ class JoinFamilyActivity : AppCompatActivity() {
 
                     db.collection("users")
                         .document(userId)
-                        .update("familyId", familyId)
-                        .addOnSuccessListener {
+                        .get()
+                        .addOnSuccessListener { userDoc ->
 
-                            Toast.makeText(this, "Sikeres csatlakozás!", Toast.LENGTH_SHORT).show()
+                            val userName = userDoc.getString("name") ?: ""
+                            val userRole = userDoc.getString("role") ?: "child"
 
-                            val intent = Intent(this, FamilyDashboardActivity::class.java)
-                            startActivity(intent)
+                            db.collection("users")
+                                .document(userId)
+                                .update("familyId", familyId)
+                                .addOnSuccessListener {
 
-                            finish()
+                                    val profile = hashMapOf(
+                                        "id" to userId,
+                                        "familyId" to familyId,
+                                        "userId" to userId,
+                                        "name" to userName,
+                                        "type" to userRole,
+                                        "birthDate" to "",
+                                        "breed" to "",
+                                        "note" to ""
+                                    )
+
+                                    db.collection("families")
+                                        .document(familyId)
+                                        .collection("profiles")
+                                        .document(userId)
+                                        .set(profile)
+                                        .addOnSuccessListener {
+                                            Toast.makeText(this, "Sikeres csatlakozás!", Toast.LENGTH_SHORT).show()
+
+                                            val intent = Intent(this, FamilyDashboardActivity::class.java)
+                                            startActivity(intent)
+                                            finish()
+                                        }
+                                        .addOnFailureListener {
+                                            Toast.makeText(this, "A profil mentése nem sikerült", Toast.LENGTH_SHORT).show()
+                                        }
+                                }
                         }
                 }
         }

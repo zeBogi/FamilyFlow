@@ -53,5 +53,16 @@ class EventRepository {
                     }
             }
     }
+
+    fun deleteEvent(familyId: String, eventId: String, onSuccess: () -> Unit) {
+        db.collection("families")
+            .document(familyId)
+            .collection("events")
+            .document(eventId)
+            .delete()
+            .addOnSuccessListener {
+                onSuccess()
+            }
+    }
 }
 

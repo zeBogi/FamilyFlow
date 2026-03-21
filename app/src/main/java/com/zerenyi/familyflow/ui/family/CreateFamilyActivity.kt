@@ -2,17 +2,16 @@ package com.zerenyi.familyflow.ui.family
 
 import android.content.Intent
 import android.os.Bundle
+import android.widget.Button
+import android.widget.EditText
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import com.zerenyi.familyflow.R
-import android.widget.Button
-import android.widget.EditText
-import android.widget.Toast
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
-import com.zerenyi.familyflow.ui.family.FamilyDashboardActivity
+import com.zerenyi.familyflow.R
 
 class CreateFamilyActivity : AppCompatActivity() {
 
@@ -29,7 +28,7 @@ class CreateFamilyActivity : AppCompatActivity() {
 
         createButton.setOnClickListener {
 
-            val name = familyName.text.toString()
+            val name = familyName.text.toString().trim()
             val userId = auth.currentUser?.uid
 
             if (name.isEmpty() || userId == null) {
@@ -51,26 +50,55 @@ class CreateFamilyActivity : AppCompatActivity() {
 
                     val familyId = documentReference.id
 
-                    val userId = auth.currentUser?.uid
+                    db.collection("users")
+                        .document(userId)
+                        .get()
+                        .addOnSuccessListener { userDoc ->
 
-                    if (userId != null) {
+                            val userName = userDoc.getString("name") ?: ""
+                            val userRole = userDoc.getString("role") ?: "child"
 
-                        db.collection("users")
-                            .document(userId)
-                            .update("familyId", familyId)
-                    }
+                            db.collection("users")
+                                .document(userId)
+                                .update("familyId", familyId)
+                                .addOnSuccessListener {
 
-                    Toast.makeText(this, "Család létrehozva!", Toast.LENGTH_SHORT).show()
+                                    val profile = hashMapOf(
+                                        "id" to userId,
+                                        "familyId" to familyId,
+                                        "userId" to userId,
+                                        "name" to userName,
+                                        "type" to userRole,
+                                        "birthDate" to "",
+                                        "breed" to "",
+                                        "note" to ""
+                                    )
 
-                    val intent = Intent(this, FamilyDashboardActivity::class.java)
-                    startActivity(intent)
-                    finish()
+                                    db.collection("families")
+                                        .document(familyId)
+                                        .collection("profiles")
+                                        .document(userId)
+                                        .set(profile)
+                                        .addOnSuccessListener {
+                                            Toast.makeText(this, "Család létrehozva!", Toast.LENGTH_SHORT).show()
+
+                                            val intent = Intent(this, FamilyDashboardActivity::class.java)
+                                            startActivity(intent)
+                                            finish()
+                                        }
+                                        .addOnFailureListener {
+                                            Toast.makeText(this, "A profil mentése nem sikerült", Toast.LENGTH_SHORT).show()
+                                        }
+                                }
+                                .addOnFailureListener {
+                                    Toast.makeText(this, "A felhasználó familyId mentése nem sikerült", Toast.LENGTH_SHORT).show()
+                                }
+                        }
                 }
                 .addOnFailureListener {
                     Toast.makeText(this, "Hiba történt", Toast.LENGTH_SHORT).show()
                 }
         }
-
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())

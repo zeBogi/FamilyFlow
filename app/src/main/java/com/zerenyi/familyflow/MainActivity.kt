@@ -28,11 +28,11 @@ class MainActivity : AppCompatActivity() {
         val welcomeText = findViewById<TextView>(R.id.tvWelcome)
         val logoutButton = findViewById<Button>(R.id.btnLogout)
         val createFamilyButton = findViewById<Button>(R.id.btnCreateFamily)
+        val joinFamilyButton = findViewById<Button>(R.id.btnJoinFamily)
 
         val userId = auth.currentUser?.uid
 
         if (userId == null) {
-
             val intent = Intent(this, LoginActivity::class.java)
             startActivity(intent)
             finish()
@@ -47,43 +47,31 @@ class MainActivity : AppCompatActivity() {
                 val name = document.getString("name")
                 val familyId = document.getString("familyId")
 
-                welcomeText.text = "Szia $name!"
+                welcomeText.text = "Szia ${name ?: ""}!"
 
-                if (familyId != null) {
-
+                if (!familyId.isNullOrEmpty()) {
                     val intent = Intent(this, FamilyDashboardActivity::class.java)
                     startActivity(intent)
                     finish()
-
                 }
-
             }
 
         logoutButton.setOnClickListener {
-
             auth.signOut()
 
             val intent = Intent(this, LoginActivity::class.java)
             startActivity(intent)
-
             finish()
         }
 
         createFamilyButton.setOnClickListener {
-
             val intent = Intent(this, CreateFamilyActivity::class.java)
             startActivity(intent)
-
         }
-
-        val joinFamilyButton = findViewById<Button>(R.id.btnJoinFamily)
 
         joinFamilyButton.setOnClickListener {
-
             val intent = Intent(this, JoinFamilyActivity::class.java)
             startActivity(intent)
-
         }
-
     }
 }
