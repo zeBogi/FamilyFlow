@@ -61,6 +61,7 @@ class EventsActivity : AppCompatActivity() {
                 intent.putExtra("date", event.date)
                 intent.putExtra("time", event.time)
                 intent.putExtra("description", event.description)
+                intent.putStringArrayListExtra("participants", ArrayList(event.participants))
 
                 startActivity(intent)
             }

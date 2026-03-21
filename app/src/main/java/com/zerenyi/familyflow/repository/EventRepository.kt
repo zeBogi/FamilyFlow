@@ -44,7 +44,8 @@ class EventRepository {
                                 title = doc.getString("title") ?: "",
                                 description = doc.getString("description") ?: "",
                                 date = doc.getString("date") ?: "",
-                                time = doc.getString("time") ?: ""
+                                time = doc.getString("time") ?: "",
+                                participants = doc.get("participants") as? List<String> ?: emptyList()
                             )
                         }
 

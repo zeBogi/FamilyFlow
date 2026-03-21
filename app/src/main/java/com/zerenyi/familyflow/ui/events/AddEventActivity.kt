@@ -3,13 +3,18 @@ package com.zerenyi.familyflow.ui.events
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.os.Bundle
+import android.util.Log
 import android.widget.*
 import androidx.appcompat.app.AppCompatActivity
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.zerenyi.familyflow.R
 import com.zerenyi.familyflow.model.Event
+import com.zerenyi.familyflow.model.Profile
 import com.zerenyi.familyflow.repository.EventRepository
+import com.zerenyi.familyflow.repository.ProfileRepository
 import java.util.Calendar
 
 class AddEventActivity : AppCompatActivity() {
@@ -17,6 +22,10 @@ class AddEventActivity : AppCompatActivity() {
     private val auth = FirebaseAuth.getInstance()
     private val db = FirebaseFirestore.getInstance()
     private val repository = EventRepository()
+    private val profileRepository = ProfileRepository()
+
+    private lateinit var recyclerProfiles: RecyclerView
+    private lateinit var adapter: ProfileSelectAdapter
 
     private var selectedDate: String = ""
     private var selectedTime: String = ""
@@ -25,6 +34,10 @@ class AddEventActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_add_event)
+
+        // RecyclerView setup
+        recyclerProfiles = findViewById(R.id.recyclerProfiles)
+        recyclerProfiles.layoutManager = LinearLayoutManager(this)
 
         val titleInput = findViewById<EditText>(R.id.etTitle)
         val descriptionInput = findViewById<EditText>(R.id.etDescription)
@@ -36,8 +49,9 @@ class AddEventActivity : AppCompatActivity() {
         val btnTime = findViewById<Button>(R.id.btnPickTime)
         val tvTime = findViewById<TextView>(R.id.tvSelectedTime)
 
-        // 🔥 familyId betöltése egyszer
-        loadFamilyId()
+        loadFamilyId {
+            loadProfiles() // 🔥 csak akkor töltjük ha megvan a familyId
+        }
 
         // 📅 DÁTUM
         btnDate.setOnClickListener {
@@ -87,12 +101,19 @@ class AddEventActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
+            // 🔥 kiválasztott profilok
+            val selectedProfiles = adapter.getSelectedProfiles()
+
+            Log.d("EVENT", "Selected profiles: $selectedProfiles")
+
+
             val event = Event(
                 familyId = familyId,
                 title = title,
                 description = description,
                 date = selectedDate,
-                time = selectedTime
+                time = selectedTime,
+                participants = selectedProfiles
             )
 
             repository.addEvent(event) {
@@ -102,8 +123,8 @@ class AddEventActivity : AppCompatActivity() {
         }
     }
 
-    // 🔥 külön függvény → tiszta logika
-    private fun loadFamilyId() {
+    // 🔥 familyId betöltés callbackkel
+    private fun loadFamilyId(onLoaded: () -> Unit) {
 
         val userId = auth.currentUser?.uid ?: return
 
@@ -112,6 +133,17 @@ class AddEventActivity : AppCompatActivity() {
             .get()
             .addOnSuccessListener { userDoc ->
                 familyId = userDoc.getString("familyId") ?: ""
+                onLoaded()
             }
+    }
+
+    // 🔥 profilok betöltése
+    private fun loadProfiles() {
+
+        profileRepository.getProfiles(familyId) { profiles ->
+
+            adapter = ProfileSelectAdapter(profiles)
+            recyclerProfiles.adapter = adapter
+        }
     }
 }

@@ -55,6 +55,22 @@
             android:layout_height="wrap_content"
             android:text="Leírás szöveg" />
 
+        <TextView
+            android:text="Résztvevők"
+            android:textStyle="bold"
+            android:textSize="20sp"
+            android:layout_marginTop="24dp"
+            android:layout_marginBottom="8dp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+
+        <TextView
+            android:id="@+id/tvParticipants"
+            android:textSize="16sp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Nincsenek résztvevők" />
+
     </LinearLayout>
 
 </ScrollView>
