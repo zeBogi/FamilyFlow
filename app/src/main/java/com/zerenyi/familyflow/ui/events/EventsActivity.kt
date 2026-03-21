@@ -69,7 +69,6 @@ class EventsActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        // 🔄 adatok újratöltése
         viewModel.loadEvents()
     }
 }

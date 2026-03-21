@@ -9,6 +9,17 @@ class EventRepository {
     private val db = FirebaseFirestore.getInstance()
     private val auth = FirebaseAuth.getInstance()
 
+    fun addEvent(event: Event, onSuccess: () -> Unit) {
+
+        db.collection("families")
+            .document(event.familyId)
+            .collection("events")
+            .add(event)
+            .addOnSuccessListener {
+                onSuccess()
+            }
+    }
+
     fun getEvents(onResult: (List<Event>) -> Unit) {
 
         val userId = auth.currentUser?.uid ?: return
@@ -26,23 +37,20 @@ class EventRepository {
                     .get()
                     .addOnSuccessListener { result ->
 
-                        val events = mutableListOf<Event>()
-
-                        for (doc in result) {
-
-                            val event = Event(
+                        val events = result.map { doc ->
+                            Event(
+                                id = doc.id,
+                                familyId = familyId,
                                 title = doc.getString("title") ?: "",
+                                description = doc.getString("description") ?: "",
                                 date = doc.getString("date") ?: "",
-                                time = doc.getString("time") ?: "",
-                                description = doc.getString("description") ?: ""
+                                time = doc.getString("time") ?: ""
                             )
-
-                            events.add(event)
                         }
 
                         onResult(events)
                     }
-                 }
             }
-        }
+    }
+}
 
