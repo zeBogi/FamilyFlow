@@ -54,6 +54,52 @@ class EventRepository {
             }
     }
 
+    fun observeEvents(onResult: (List<Event>) -> Unit) {
+
+        val userId = auth.currentUser?.uid ?: return
+
+        db.collection("users")
+            .document(userId)
+            .get()
+            .addOnSuccessListener { userDoc ->
+
+                val familyId = userDoc.getString("familyId") ?: return@addOnSuccessListener
+
+                db.collection("families")
+                    .document(familyId)
+                    .collection("events")
+                    .addSnapshotListener { result, _ ->
+
+                        if (result == null) return@addSnapshotListener
+
+                        val events = result.map { doc ->
+                            Event(
+                                id = doc.id,
+                                familyId = familyId,
+                                title = doc.getString("title") ?: "",
+                                description = doc.getString("description") ?: "",
+                                date = doc.getString("date") ?: "",
+                                time = doc.getString("time") ?: "",
+                                participants = doc.get("participants") as? List<String> ?: emptyList()
+                            )
+                        }
+
+                        onResult(events)
+                    }
+            }
+    }
+
+    fun updateEvent(event: Event, onSuccess: () -> Unit) {
+        db.collection("families")
+            .document(event.familyId)
+            .collection("events")
+            .document(event.id)
+            .set(event)
+            .addOnSuccessListener {
+                onSuccess()
+            }
+    }
+
     fun deleteEvent(familyId: String, eventId: String, onSuccess: () -> Unit) {
         db.collection("families")
             .document(familyId)

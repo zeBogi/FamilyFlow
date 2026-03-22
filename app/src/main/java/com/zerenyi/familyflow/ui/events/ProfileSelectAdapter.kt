@@ -52,4 +52,10 @@ class ProfileSelectAdapter(
     fun getSelectedProfiles(): List<String> {
         return selectedProfiles.toList()
     }
+
+    fun setSelectedProfiles(profileIds: List<String>) {
+        selectedProfiles.clear()
+        selectedProfiles.addAll(profileIds)
+        notifyDataSetChanged()
+    }
 }

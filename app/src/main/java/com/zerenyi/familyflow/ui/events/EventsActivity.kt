@@ -19,20 +19,16 @@ class EventsActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_events)
 
-        // ListView
         listEvents = findViewById(R.id.listEvents)
 
-        // + Esemény gomb
         val addEventButton = findViewById<Button>(R.id.btnAddEvent)
         addEventButton.setOnClickListener {
             val intent = Intent(this, AddEventActivity::class.java)
             startActivity(intent)
         }
 
-        // ✅ ViewModel inicializálás
         viewModel = ViewModelProvider(this)[EventsViewModel::class.java]
 
-        // ✅ Observer (adat figyelése)
         viewModel.events.observe(this) { eventList ->
 
             val displayList = eventList.map {
@@ -48,13 +44,11 @@ class EventsActivity : AppCompatActivity() {
             listEvents.adapter = adapter
         }
 
-        // ✅ Klikk esemény → detail screen
         listEvents.setOnItemClickListener { _, _, position, _ ->
 
             val event = viewModel.events.value?.get(position)
 
             if (event != null) {
-
                 val intent = Intent(this, EventDetailActivity::class.java)
 
                 intent.putExtra("eventId", event.id)
@@ -68,10 +62,7 @@ class EventsActivity : AppCompatActivity() {
                 startActivity(intent)
             }
         }
-    }
 
-    override fun onResume() {
-        super.onResume()
-        viewModel.loadEvents()
+        viewModel.observeEvents()
     }
 }

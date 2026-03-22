@@ -3,7 +3,6 @@ package com.zerenyi.familyflow.ui.events
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.os.Bundle
-import android.util.Log
 import android.widget.*
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -12,7 +11,6 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.zerenyi.familyflow.R
 import com.zerenyi.familyflow.model.Event
-import com.zerenyi.familyflow.model.Profile
 import com.zerenyi.familyflow.repository.EventRepository
 import com.zerenyi.familyflow.repository.ProfileRepository
 import java.util.Calendar
@@ -31,13 +29,12 @@ class AddEventActivity : AppCompatActivity() {
     private var selectedTime: String = ""
     private var familyId: String = ""
 
+    private var eventId: String? = null
+    private var existingParticipants: ArrayList<String> = arrayListOf()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_add_event)
-
-        // RecyclerView setup
-        recyclerProfiles = findViewById(R.id.recyclerProfiles)
-        recyclerProfiles.layoutManager = LinearLayoutManager(this)
 
         val titleInput = findViewById<EditText>(R.id.etTitle)
         val descriptionInput = findViewById<EditText>(R.id.etDescription)
@@ -49,11 +46,40 @@ class AddEventActivity : AppCompatActivity() {
         val btnTime = findViewById<Button>(R.id.btnPickTime)
         val tvTime = findViewById<TextView>(R.id.tvSelectedTime)
 
-        loadFamilyId {
-            loadProfiles() // 🔥 csak akkor töltjük ha megvan a familyId
+        recyclerProfiles = findViewById(R.id.recyclerProfiles)
+        recyclerProfiles.layoutManager = LinearLayoutManager(this)
+
+        // 🔥 edit módhoz intent adatok
+        eventId = intent.getStringExtra("eventId")
+        familyId = intent.getStringExtra("familyId") ?: ""
+        existingParticipants = intent.getStringArrayListExtra("participants") ?: arrayListOf()
+
+        val existingTitle = intent.getStringExtra("title") ?: ""
+        val existingDescription = intent.getStringExtra("description") ?: ""
+        val existingDate = intent.getStringExtra("date") ?: ""
+        val existingTime = intent.getStringExtra("time") ?: ""
+
+        // 🔥 előtöltés
+        if (eventId != null) {
+            titleInput.setText(existingTitle)
+            descriptionInput.setText(existingDescription)
+
+            selectedDate = existingDate
+            selectedTime = existingTime
+
+            tvDate.text = if (existingDate.isNotEmpty()) existingDate else "Nincs kiválasztva"
+            tvTime.text = if (existingTime.isNotEmpty()) existingTime else "Nincs kiválasztva"
         }
 
-        // 📅 DÁTUM
+        // 🔥 familyId ha nincs intentből, akkor userből töltjük
+        if (familyId.isNotEmpty()) {
+            loadProfiles()
+        } else {
+            loadFamilyId {
+                loadProfiles()
+            }
+        }
+
         btnDate.setOnClickListener {
             val calendar = Calendar.getInstance()
 
@@ -69,7 +95,6 @@ class AddEventActivity : AppCompatActivity() {
             ).show()
         }
 
-        // ⏰ IDŐ
         btnTime.setOnClickListener {
             val calendar = Calendar.getInstance()
 
@@ -85,11 +110,10 @@ class AddEventActivity : AppCompatActivity() {
             ).show()
         }
 
-        // 💾 MENTÉS
         saveButton.setOnClickListener {
 
-            val title = titleInput.text.toString()
-            val description = descriptionInput.text.toString()
+            val title = titleInput.text.toString().trim()
+            val description = descriptionInput.text.toString().trim()
 
             if (title.isEmpty() || selectedDate.isEmpty() || selectedTime.isEmpty()) {
                 Toast.makeText(this, "Adj meg minden adatot!", Toast.LENGTH_SHORT).show()
@@ -101,13 +125,10 @@ class AddEventActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
-            // 🔥 kiválasztott profilok
             val selectedProfiles = adapter.getSelectedProfiles()
 
-            Log.d("EVENT", "Selected profiles: $selectedProfiles")
-
-
             val event = Event(
+                id = eventId ?: "",
                 familyId = familyId,
                 title = title,
                 description = description,
@@ -116,16 +137,21 @@ class AddEventActivity : AppCompatActivity() {
                 participants = selectedProfiles
             )
 
-            repository.addEvent(event) {
-                Toast.makeText(this, "Esemény mentve", Toast.LENGTH_SHORT).show()
-                finish()
+            if (eventId == null) {
+                repository.addEvent(event) {
+                    Toast.makeText(this, "Esemény mentve", Toast.LENGTH_SHORT).show()
+                    finish()
+                }
+            } else {
+                repository.updateEvent(event) {
+                    Toast.makeText(this, "Esemény frissítve", Toast.LENGTH_SHORT).show()
+                    finish()
+                }
             }
         }
     }
 
-    // 🔥 familyId betöltés callbackkel
     private fun loadFamilyId(onLoaded: () -> Unit) {
-
         val userId = auth.currentUser?.uid ?: return
 
         db.collection("users")
@@ -137,13 +163,14 @@ class AddEventActivity : AppCompatActivity() {
             }
     }
 
-    // 🔥 profilok betöltése
     private fun loadProfiles() {
-
         profileRepository.getProfiles(familyId) { profiles ->
-
             adapter = ProfileSelectAdapter(profiles)
             recyclerProfiles.adapter = adapter
+
+            if (existingParticipants.isNotEmpty()) {
+                adapter.setSelectedProfiles(existingParticipants)
+            }
         }
     }
 }

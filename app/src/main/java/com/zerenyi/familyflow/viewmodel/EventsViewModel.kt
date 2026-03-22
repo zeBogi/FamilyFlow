@@ -2,8 +2,8 @@ package com.zerenyi.familyflow.viewmodel
 
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import com.zerenyi.familyflow.repository.EventRepository
 import com.zerenyi.familyflow.model.Event
+import com.zerenyi.familyflow.repository.EventRepository
 
 class EventsViewModel : ViewModel() {
 
@@ -11,8 +11,8 @@ class EventsViewModel : ViewModel() {
 
     val events = MutableLiveData<List<Event>>()
 
-    fun loadEvents() {
-        repository.getEvents {
+    fun observeEvents() {
+        repository.observeEvents {
             events.postValue(it)
         }
     }
