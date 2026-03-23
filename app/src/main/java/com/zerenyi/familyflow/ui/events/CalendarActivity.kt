@@ -1,5 +1,6 @@
 package com.zerenyi.familyflow.ui.events
 
+import android.content.Intent
 import android.os.Bundle
 import android.widget.ArrayAdapter
 import android.widget.CalendarView
@@ -8,31 +9,48 @@ import androidx.appcompat.app.AppCompatActivity
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.zerenyi.familyflow.R
-import java.text.SimpleDateFormat
-import java.util.*
+import com.zerenyi.familyflow.model.Event
 
 class CalendarActivity : AppCompatActivity() {
 
     private val db = FirebaseFirestore.getInstance()
     private val auth = FirebaseAuth.getInstance()
 
+    private lateinit var calendarView: CalendarView
+    private lateinit var listView: ListView
+
+    private var eventsForSelectedDate: List<Event> = emptyList()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_calendar)
 
-        val calendarView = findViewById<CalendarView>(R.id.calendarView)
-        val listView = findViewById<ListView>(R.id.listEventsByDate)
+        calendarView = findViewById(R.id.calendarView)
+        listView = findViewById(R.id.listEventsByDate)
 
         calendarView.setOnDateChangeListener { _, year, month, dayOfMonth ->
-
             val selectedDate = "$year.${month + 1}.$dayOfMonth"
+            loadEventsForDate(selectedDate)
+        }
 
-            loadEventsForDate(selectedDate, listView)
+        listView.setOnItemClickListener { _, _, position, _ ->
+            val event = eventsForSelectedDate.getOrNull(position) ?: return@setOnItemClickListener
+
+            val intent = Intent(this, EventDetailActivity::class.java)
+            intent.putExtra("eventId", event.id)
+            intent.putExtra("familyId", event.familyId)
+            intent.putExtra("title", event.title)
+            intent.putExtra("date", event.date)
+            intent.putExtra("time", event.time)
+            intent.putExtra("description", event.description)
+            intent.putStringArrayListExtra("participants", ArrayList(event.participants))
+            intent.putExtra("status", event.status)
+            intent.putExtra("createdBy", event.createdBy)
+            startActivity(intent)
         }
     }
 
-    private fun loadEventsForDate(date: String, listView: ListView) {
-
+    private fun loadEventsForDate(date: String) {
         val userId = auth.currentUser?.uid ?: return
 
         db.collection("users")
@@ -49,21 +67,32 @@ class CalendarActivity : AppCompatActivity() {
                     .get()
                     .addOnSuccessListener { result ->
 
-                        val events = mutableListOf<String>()
+                        val events = result.map { doc ->
+                            Event(
+                                id = doc.id,
+                                familyId = familyId,
+                                createdBy = doc.getString("createdBy") ?: "",
+                                status = doc.getString("status") ?: "pending",
+                                title = doc.getString("title") ?: "",
+                                description = doc.getString("description") ?: "",
+                                date = doc.getString("date") ?: "",
+                                time = doc.getString("time") ?: "",
+                                participants = doc.get("participants") as? List<String> ?: emptyList()
+                            )
+                        }
 
-                        for (doc in result) {
-                            val title = doc.getString("title")
-                            val time = doc.getString("time")
+                        eventsForSelectedDate = events
 
-                            if (title != null && time != null) {
-                                events.add("$time - $title")
-                            }
+                        val displayList = events.map {
+                            val statusText =
+                                if (it.status == "pending") " (jóváhagyásra vár)" else ""
+                            "${it.time} - ${it.title}$statusText"
                         }
 
                         val adapter = ArrayAdapter(
                             this,
                             android.R.layout.simple_list_item_1,
-                            events
+                            displayList
                         )
 
                         listView.adapter = adapter

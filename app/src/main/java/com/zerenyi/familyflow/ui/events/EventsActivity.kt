@@ -30,17 +30,7 @@ class EventsActivity : AppCompatActivity() {
         viewModel = ViewModelProvider(this)[EventsViewModel::class.java]
 
         viewModel.events.observe(this) { eventList ->
-
-            val displayList = eventList.map {
-                "${it.date} - ${it.time} - ${it.title}"
-            }
-
-            val adapter = ArrayAdapter(
-                this,
-                android.R.layout.simple_list_item_1,
-                displayList
-            )
-
+            val adapter = EventsListAdapter(this, eventList)
             listEvents.adapter = adapter
         }
 
@@ -58,6 +48,8 @@ class EventsActivity : AppCompatActivity() {
                 intent.putExtra("time", event.time)
                 intent.putExtra("description", event.description)
                 intent.putStringArrayListExtra("participants", ArrayList(event.participants))
+                intent.putExtra("status", event.status)
+                intent.putExtra("createdBy", event.createdBy)
 
                 startActivity(intent)
             }

@@ -49,7 +49,6 @@ class AddEventActivity : AppCompatActivity() {
         recyclerProfiles = findViewById(R.id.recyclerProfiles)
         recyclerProfiles.layoutManager = LinearLayoutManager(this)
 
-        // 🔥 edit módhoz intent adatok
         eventId = intent.getStringExtra("eventId")
         familyId = intent.getStringExtra("familyId") ?: ""
         existingParticipants = intent.getStringArrayListExtra("participants") ?: arrayListOf()
@@ -59,7 +58,6 @@ class AddEventActivity : AppCompatActivity() {
         val existingDate = intent.getStringExtra("date") ?: ""
         val existingTime = intent.getStringExtra("time") ?: ""
 
-        // 🔥 előtöltés
         if (eventId != null) {
             titleInput.setText(existingTitle)
             descriptionInput.setText(existingDescription)
@@ -71,7 +69,6 @@ class AddEventActivity : AppCompatActivity() {
             tvTime.text = if (existingTime.isNotEmpty()) existingTime else "Nincs kiválasztva"
         }
 
-        // 🔥 familyId ha nincs intentből, akkor userből töltjük
         if (familyId.isNotEmpty()) {
             loadProfiles()
         } else {
@@ -114,6 +111,7 @@ class AddEventActivity : AppCompatActivity() {
 
             val title = titleInput.text.toString().trim()
             val description = descriptionInput.text.toString().trim()
+            val userId = auth.currentUser?.uid
 
             if (title.isEmpty() || selectedDate.isEmpty() || selectedTime.isEmpty()) {
                 Toast.makeText(this, "Adj meg minden adatot!", Toast.LENGTH_SHORT).show()
@@ -125,29 +123,50 @@ class AddEventActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
+            if (userId == null) {
+                Toast.makeText(this, "Nincs bejelentkezett felhasználó", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
             val selectedProfiles = adapter.getSelectedProfiles()
 
-            val event = Event(
-                id = eventId ?: "",
-                familyId = familyId,
-                title = title,
-                description = description,
-                date = selectedDate,
-                time = selectedTime,
-                participants = selectedProfiles
-            )
+            db.collection("users")
+                .document(userId)
+                .get()
+                .addOnSuccessListener { userDoc ->
 
-            if (eventId == null) {
-                repository.addEvent(event) {
-                    Toast.makeText(this, "Esemény mentve", Toast.LENGTH_SHORT).show()
-                    finish()
+                    val role = userDoc.getString("role") ?: "child"
+
+                    val status = if (role == "parent") {
+                        "approved"
+                    } else {
+                        "pending"
+                    }
+
+                    val event = Event(
+                        id = eventId ?: "",
+                        familyId = familyId,
+                        createdBy = userId,
+                        status = status,
+                        title = title,
+                        description = description,
+                        date = selectedDate,
+                        time = selectedTime,
+                        participants = selectedProfiles
+                    )
+
+                    if (eventId == null) {
+                        repository.addEvent(event) {
+                            Toast.makeText(this, "Esemény mentve", Toast.LENGTH_SHORT).show()
+                            finish()
+                        }
+                    } else {
+                        repository.updateEvent(event) {
+                            Toast.makeText(this, "Esemény frissítve", Toast.LENGTH_SHORT).show()
+                            finish()
+                        }
+                    }
                 }
-            } else {
-                repository.updateEvent(event) {
-                    Toast.makeText(this, "Esemény frissítve", Toast.LENGTH_SHORT).show()
-                    finish()
-                }
-            }
         }
     }
 

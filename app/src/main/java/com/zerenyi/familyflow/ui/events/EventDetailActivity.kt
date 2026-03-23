@@ -6,13 +6,16 @@ import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.zerenyi.familyflow.R
 import com.zerenyi.familyflow.repository.EventRepository
+import android.view.View
 
 class EventDetailActivity : AppCompatActivity() {
 
     private val db = FirebaseFirestore.getInstance()
+    private val auth = FirebaseAuth.getInstance()
     private val repository = EventRepository()
 
     private lateinit var eventId: String
@@ -23,8 +26,15 @@ class EventDetailActivity : AppCompatActivity() {
     private lateinit var tvTime: TextView
     private lateinit var tvDescription: TextView
     private lateinit var tvParticipants: TextView
+    private lateinit var tvStatus: TextView
+
     private lateinit var btnDeleteEvent: Button
     private lateinit var btnEditEvent: Button
+    private lateinit var btnApproveEvent: Button
+
+    private var currentStatus: String = "pending"
+    private var currentCreatedBy: String = ""
+    private var currentParticipantIds: List<String> = emptyList()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -38,8 +48,11 @@ class EventDetailActivity : AppCompatActivity() {
         tvTime = findViewById(R.id.tvTime)
         tvDescription = findViewById(R.id.tvDescription)
         tvParticipants = findViewById(R.id.tvParticipants)
+        tvStatus = findViewById(R.id.tvStatus)
+
         btnDeleteEvent = findViewById(R.id.btnDeleteEvent)
         btnEditEvent = findViewById(R.id.btnEditEvent)
+        btnApproveEvent = findViewById(R.id.btnApproveEvent)
 
         btnDeleteEvent.setOnClickListener {
             if (eventId.isEmpty() || familyId.isEmpty()) {
@@ -61,7 +74,15 @@ class EventDetailActivity : AppCompatActivity() {
             intent.putExtra("date", tvDate.text.toString())
             intent.putExtra("time", tvTime.text.toString())
             intent.putExtra("description", tvDescription.text.toString())
+            intent.putStringArrayListExtra("participants", ArrayList(currentParticipantIds))
             startActivity(intent)
+        }
+
+        btnApproveEvent.setOnClickListener {
+            repository.approveEvent(familyId, eventId) {
+                Toast.makeText(this, "Esemény jóváhagyva", Toast.LENGTH_SHORT).show()
+                loadEventDetails()
+            }
         }
 
         loadEventDetails()
@@ -96,17 +117,26 @@ class EventDetailActivity : AppCompatActivity() {
                 val time = document.getString("time") ?: ""
                 val description = document.getString("description") ?: ""
                 val participantIds = document.get("participants") as? List<String> ?: emptyList()
+                val status = document.getString("status") ?: "pending"
+                val createdBy = document.getString("createdBy") ?: ""
+
+                currentStatus = status
+                currentCreatedBy = createdBy
+                currentParticipantIds = participantIds
 
                 tvTitle.text = title
                 tvDate.text = date
                 tvTime.text = time
                 tvDescription.text = description
+                tvStatus.text = if (status == "approved") "Jóváhagyott" else "Jóváhagyásra vár"
 
                 if (participantIds.isEmpty()) {
                     tvParticipants.text = "Nincsenek résztvevők"
                 } else {
                     loadParticipantNames(participantIds)
                 }
+
+                checkApprovalVisibility(status)
             }
     }
 
@@ -131,6 +161,24 @@ class EventDetailActivity : AppCompatActivity() {
                 tvParticipants.text =
                     if (names.isEmpty()) "Nincsenek résztvevők"
                     else names.joinToString(", ")
+            }
+    }
+
+    private fun checkApprovalVisibility(status: String) {
+        val userId = auth.currentUser?.uid ?: return
+
+        db.collection("users")
+            .document(userId)
+            .get()
+            .addOnSuccessListener { userDoc ->
+                val role = userDoc.getString("role") ?: ""
+
+                btnApproveEvent.visibility =
+                    if (status == "pending" && role == "parent") {
+                        View.VISIBLE
+                    } else {
+                        View.GONE
+                    }
             }
     }
 }

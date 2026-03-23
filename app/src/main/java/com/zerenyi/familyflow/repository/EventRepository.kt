@@ -41,6 +41,8 @@ class EventRepository {
                             Event(
                                 id = doc.id,
                                 familyId = familyId,
+                                createdBy = doc.getString("createdBy") ?: "",
+                                status = doc.getString("status") ?: "pending",
                                 title = doc.getString("title") ?: "",
                                 description = doc.getString("description") ?: "",
                                 date = doc.getString("date") ?: "",
@@ -76,6 +78,8 @@ class EventRepository {
                             Event(
                                 id = doc.id,
                                 familyId = familyId,
+                                createdBy = doc.getString("createdBy") ?: "",
+                                status = doc.getString("status") ?: "pending",
                                 title = doc.getString("title") ?: "",
                                 description = doc.getString("description") ?: "",
                                 date = doc.getString("date") ?: "",
@@ -106,6 +110,17 @@ class EventRepository {
             .collection("events")
             .document(eventId)
             .delete()
+            .addOnSuccessListener {
+                onSuccess()
+            }
+    }
+
+    fun approveEvent(familyId: String, eventId: String, onSuccess: () -> Unit) {
+        db.collection("families")
+            .document(familyId)
+            .collection("events")
+            .document(eventId)
+            .update("status", "approved")
             .addOnSuccessListener {
                 onSuccess()
             }
