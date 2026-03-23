@@ -8,6 +8,7 @@ import androidx.appcompat.app.AppCompatActivity
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.zerenyi.familyflow.R
+import com.zerenyi.familyflow.model.Profile
 import com.zerenyi.familyflow.repository.ProfileRepository
 
 class FamilyMembersActivity : AppCompatActivity() {
@@ -18,6 +19,7 @@ class FamilyMembersActivity : AppCompatActivity() {
 
     private lateinit var familyId: String
     private lateinit var listMembers: ListView
+    private var membersList: List<Profile> = emptyList()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -47,7 +49,6 @@ class FamilyMembersActivity : AppCompatActivity() {
     }
 
     private fun loadMembers() {
-
         val userId = auth.currentUser?.uid ?: return
 
         db.collection("users")
@@ -59,70 +60,39 @@ class FamilyMembersActivity : AppCompatActivity() {
 
                 if (familyId.isEmpty()) return@addOnSuccessListener
 
-                db.collection("users")
-                    .whereEqualTo("familyId", familyId)
-                    .get()
-                    .addOnSuccessListener { userResult ->
+                profileRepository.getProfiles(familyId) { profiles ->
 
-                        val members = mutableListOf<Pair<String, com.zerenyi.familyflow.model.Profile?>>()
-
-                        // 🔹 USERS
-                        for (doc in userResult) {
-
-                            val name = doc.getString("name")
-                            val role = doc.getString("role")
-
-                            if (name != null) {
-
-                                val roleText = when (role) {
-                                    "parent" -> "Szülő"
-                                    "grandparent" -> "Nagyszülő"
-                                    "child" -> "Gyermek"
-                                    else -> ""
-                                }
-
-                                members.add(Pair("$name ($roleText)", null))
-                            }
-                        }
-
-                        // 🔹 PROFILE (gyerekek)
-                        profileRepository.getProfiles(familyId) { profiles ->
-
-                            val children = profiles.filter {
-                                it.type == "child"
-                            }
-
-                            for (child in children) {
-                                members.add(Pair("${child.name} (Kisgyerek)", child))
-                            }
-
-                            // 🔥 ADAPTER
-                            val names = members.map { it.first }
-                            val adapter = FamilyMembersAdapter(this, names)
-                            listMembers.adapter = adapter
-
-                            // 🔥 KATTINTÁS
-                            listMembers.setOnItemClickListener { _, _, position, _ ->
-
-                                val selected = members[position]
-                                val profile = selected.second
-
-                                if (profile != null) {
-                                    val intent = Intent(this, FamilyMemberDetailActivity::class.java)
-                                    intent.putExtra("profileId", profile.id)
-                                    intent.putExtra("name", profile.name)
-                                    intent.putExtra("type", profile.type)
-                                    intent.putExtra("familyId", familyId)
-                                    intent.putExtra("birthDate", profile.birthDate)
-                                    intent.putExtra("note", profile.note)
-//                                    intent.putExtra("type", "child")
-                                    startActivity(intent)
-                                } else {
-                                    Toast.makeText(this, selected.first, Toast.LENGTH_SHORT).show()
-                                }
-                            }
-                        }
+                    val members = profiles.filter {
+                        it.type == "parent" || it.type == "grandparent" || it.type == "child"
                     }
+
+                    membersList = members
+
+                    val names = members.map { profile ->
+                        val roleText = when (profile.type) {
+                            "parent" -> "Szülő"
+                            "grandparent" -> "Nagyszülő"
+                            "child" -> {
+                                if (profile.userId.isNullOrEmpty()) "Kisgyerek" else "Gyermek"
+                            }
+                            else -> ""
+                        }
+
+                        "${profile.name} ($roleText)"
+                    }
+
+                    val adapter = FamilyMembersAdapter(this, names)
+                    listMembers.adapter = adapter
+
+                    listMembers.setOnItemClickListener { _, _, position, _ ->
+                        val profile = membersList[position]
+
+                        val intent = Intent(this, FamilyMemberDetailActivity::class.java)
+                        intent.putExtra("profileId", profile.id)
+                        intent.putExtra("familyId", familyId)
+                        startActivity(intent)
+                    }
+                }
             }
     }
 }

@@ -10,7 +10,6 @@ class EventRepository {
     private val auth = FirebaseAuth.getInstance()
 
     fun addEvent(event: Event, onSuccess: () -> Unit) {
-
         db.collection("families")
             .document(event.familyId)
             .collection("events")
@@ -21,7 +20,6 @@ class EventRepository {
     }
 
     fun getEvents(onResult: (List<Event>) -> Unit) {
-
         val userId = auth.currentUser?.uid ?: return
 
         db.collection("users")
@@ -49,7 +47,10 @@ class EventRepository {
                                 time = doc.getString("time") ?: "",
                                 participants = doc.get("participants") as? List<String> ?: emptyList()
                             )
-                        }
+                        }.sortedWith(
+                            compareBy<Event> { dateToSortableNumber(it.date) }
+                                .thenBy { timeToSortableNumber(it.time) }
+                        )
 
                         onResult(events)
                     }
@@ -57,7 +58,6 @@ class EventRepository {
     }
 
     fun observeEvents(onResult: (List<Event>) -> Unit) {
-
         val userId = auth.currentUser?.uid ?: return
 
         db.collection("users")
@@ -86,7 +86,10 @@ class EventRepository {
                                 time = doc.getString("time") ?: "",
                                 participants = doc.get("participants") as? List<String> ?: emptyList()
                             )
-                        }
+                        }.sortedWith(
+                            compareBy<Event> { dateToSortableNumber(it.date) }
+                                .thenBy { timeToSortableNumber(it.time) }
+                        )
 
                         onResult(events)
                     }
@@ -125,5 +128,25 @@ class EventRepository {
                 onSuccess()
             }
     }
-}
 
+    private fun dateToSortableNumber(date: String): Int {
+        val parts = date.split(".")
+        if (parts.size != 3) return Int.MAX_VALUE
+
+        val year = parts[0].toIntOrNull() ?: return Int.MAX_VALUE
+        val month = parts[1].toIntOrNull() ?: return Int.MAX_VALUE
+        val day = parts[2].toIntOrNull() ?: return Int.MAX_VALUE
+
+        return year * 10000 + month * 100 + day
+    }
+
+    private fun timeToSortableNumber(time: String): Int {
+        val parts = time.split(":")
+        if (parts.size != 2) return Int.MAX_VALUE
+
+        val hour = parts[0].toIntOrNull() ?: return Int.MAX_VALUE
+        val minute = parts[1].toIntOrNull() ?: return Int.MAX_VALUE
+
+        return hour * 100 + minute
+    }
+}

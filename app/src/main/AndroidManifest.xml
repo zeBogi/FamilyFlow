@@ -30,6 +30,12 @@
             android:name=".ui.family.FamilyMemberDetailActivity"
             android:exported="false" />
         <activity
+            android:name=".ui.family.MyProfileActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.family.EditMyProfileActivity"
+            android:exported="false" />
+        <activity
             android:name=".ui.family.JoinFamilyActivity"
             android:exported="false" />
         <activity

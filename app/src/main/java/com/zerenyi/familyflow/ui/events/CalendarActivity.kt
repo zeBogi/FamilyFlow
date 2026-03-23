@@ -79,7 +79,7 @@ class CalendarActivity : AppCompatActivity() {
                                 time = doc.getString("time") ?: "",
                                 participants = doc.get("participants") as? List<String> ?: emptyList()
                             )
-                        }
+                        }.sortedBy { timeToSortableNumber(it.time) }
 
                         eventsForSelectedDate = events
 
@@ -98,5 +98,15 @@ class CalendarActivity : AppCompatActivity() {
                         listView.adapter = adapter
                     }
             }
+    }
+
+    private fun timeToSortableNumber(time: String): Int {
+        val parts = time.split(":")
+        if (parts.size != 2) return Int.MAX_VALUE
+
+        val hour = parts[0].toIntOrNull() ?: return Int.MAX_VALUE
+        val minute = parts[1].toIntOrNull() ?: return Int.MAX_VALUE
+
+        return hour * 100 + minute
     }
 }

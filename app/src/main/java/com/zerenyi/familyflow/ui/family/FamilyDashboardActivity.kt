@@ -20,6 +20,7 @@ import android.content.ClipData
 import android.content.Context
 import android.widget.Toast
 import com.zerenyi.familyflow.ui.events.CalendarActivity
+import com.zerenyi.familyflow.ui.family.MyProfileActivity
 
 class FamilyDashboardActivity : AppCompatActivity() {
 
@@ -108,6 +109,13 @@ class FamilyDashboardActivity : AppCompatActivity() {
 
         calendarButton.setOnClickListener {
             val intent = Intent(this, CalendarActivity::class.java)
+            startActivity(intent)
+        }
+
+        val myProfileButton = findViewById<Button>(R.id.btnMyProfile)
+
+        myProfileButton.setOnClickListener {
+            val intent = Intent(this, MyProfileActivity::class.java)
             startActivity(intent)
         }
 
