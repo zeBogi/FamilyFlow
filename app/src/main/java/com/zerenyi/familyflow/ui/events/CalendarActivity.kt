@@ -3,16 +3,21 @@ package com.zerenyi.familyflow.ui.events
 import android.content.Intent
 import android.os.Bundle
 import android.widget.ArrayAdapter
+import android.widget.Button
 import android.widget.ListView
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.applandeo.materialcalendarview.CalendarDay
 import com.applandeo.materialcalendarview.CalendarView
 import com.applandeo.materialcalendarview.listeners.OnCalendarDayClickListener
+import com.applandeo.materialcalendarview.listeners.OnCalendarPageChangeListener
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.zerenyi.familyflow.R
 import com.zerenyi.familyflow.model.Event
+import java.text.SimpleDateFormat
 import java.util.Calendar
+import java.util.Locale
 
 class CalendarActivity : AppCompatActivity() {
 
@@ -21,9 +26,13 @@ class CalendarActivity : AppCompatActivity() {
 
     private lateinit var calendarView: CalendarView
     private lateinit var listView: ListView
+    private lateinit var btnPrevMonth: Button
+    private lateinit var btnNextMonth: Button
+    private lateinit var tvCurrentMonth: TextView
 
     private var allEvents: List<Event> = emptyList()
     private var eventsForSelectedDate: List<Event> = emptyList()
+    private var currentMonthCalendar: Calendar = Calendar.getInstance()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -31,6 +40,11 @@ class CalendarActivity : AppCompatActivity() {
 
         calendarView = findViewById(R.id.calendarView)
         listView = findViewById(R.id.listEventsByDate)
+        btnPrevMonth = findViewById(R.id.btnPrevMonth)
+        btnNextMonth = findViewById(R.id.btnNextMonth)
+        tvCurrentMonth = findViewById(R.id.tvCurrentMonth)
+
+        updateMonthTitle()
 
         loadAllEvents()
 
@@ -41,6 +55,32 @@ class CalendarActivity : AppCompatActivity() {
                 showEventsForDate(selectedDate)
             }
         })
+
+        calendarView.setOnPreviousPageChangeListener(object : OnCalendarPageChangeListener {
+            override fun onChange() {
+                currentMonthCalendar.add(Calendar.MONTH, -1)
+                updateMonthTitle()
+            }
+        })
+
+        calendarView.setOnForwardPageChangeListener(object : OnCalendarPageChangeListener {
+            override fun onChange() {
+                currentMonthCalendar.add(Calendar.MONTH, 1)
+                updateMonthTitle()
+            }
+        })
+
+        btnPrevMonth.setOnClickListener {
+            currentMonthCalendar.add(Calendar.MONTH, -1)
+            calendarView.setDate(currentMonthCalendar)
+            updateMonthTitle()
+        }
+
+        btnNextMonth.setOnClickListener {
+            currentMonthCalendar.add(Calendar.MONTH, 1)
+            calendarView.setDate(currentMonthCalendar)
+            updateMonthTitle()
+        }
 
         listView.setOnItemClickListener { _, _, position, _ ->
             val event = eventsForSelectedDate.getOrNull(position) ?: return@setOnItemClickListener
@@ -92,6 +132,8 @@ class CalendarActivity : AppCompatActivity() {
                         markEventDays(events)
 
                         val today = Calendar.getInstance()
+                        currentMonthCalendar = today.clone() as Calendar
+                        updateMonthTitle()
                         showEventsForDate(formatCalendarDate(today))
                     }
             }
@@ -102,7 +144,6 @@ class CalendarActivity : AppCompatActivity() {
 
         for (event in events) {
             val calendar = parseEventDate(event.date) ?: continue
-
             val calendarDay = CalendarDay(calendar)
 
             val iconRes = if (event.status == "pending") {
@@ -125,9 +166,13 @@ class CalendarActivity : AppCompatActivity() {
 
         eventsForSelectedDate = events
 
-        val displayList = events.map {
-            val statusText = if (it.status == "pending") " (jóváhagyásra vár)" else ""
-            "${it.time} - ${it.title}$statusText"
+        val displayList = if (events.isEmpty()) {
+            listOf("Nincs esemény ezen a napon")
+        } else {
+            events.map {
+                val statusText = if (it.status == "pending") " (jóváhagyásra vár)" else ""
+                "${it.time} - ${it.title}$statusText"
+            }
         }
 
         val adapter = ArrayAdapter(
@@ -137,6 +182,11 @@ class CalendarActivity : AppCompatActivity() {
         )
 
         listView.adapter = adapter
+    }
+
+    private fun updateMonthTitle() {
+        val formatter = SimpleDateFormat("yyyy. MMMM", Locale("hu"))
+        tvCurrentMonth.text = formatter.format(currentMonthCalendar.time)
     }
 
     private fun parseEventDate(date: String): Calendar? {
