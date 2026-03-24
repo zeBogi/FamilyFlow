@@ -3,13 +3,16 @@ package com.zerenyi.familyflow.ui.events
 import android.content.Intent
 import android.os.Bundle
 import android.widget.ArrayAdapter
-import android.widget.CalendarView
 import android.widget.ListView
 import androidx.appcompat.app.AppCompatActivity
+import com.applandeo.materialcalendarview.CalendarDay
+import com.applandeo.materialcalendarview.CalendarView
+import com.applandeo.materialcalendarview.listeners.OnCalendarDayClickListener
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.zerenyi.familyflow.R
 import com.zerenyi.familyflow.model.Event
+import java.util.Calendar
 
 class CalendarActivity : AppCompatActivity() {
 
@@ -19,6 +22,7 @@ class CalendarActivity : AppCompatActivity() {
     private lateinit var calendarView: CalendarView
     private lateinit var listView: ListView
 
+    private var allEvents: List<Event> = emptyList()
     private var eventsForSelectedDate: List<Event> = emptyList()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -28,10 +32,15 @@ class CalendarActivity : AppCompatActivity() {
         calendarView = findViewById(R.id.calendarView)
         listView = findViewById(R.id.listEventsByDate)
 
-        calendarView.setOnDateChangeListener { _, year, month, dayOfMonth ->
-            val selectedDate = "$year.${month + 1}.$dayOfMonth"
-            loadEventsForDate(selectedDate)
-        }
+        loadAllEvents()
+
+        calendarView.setOnCalendarDayClickListener(object : OnCalendarDayClickListener {
+            override fun onClick(calendarDay: CalendarDay) {
+                val clickedCalendar = calendarDay.calendar
+                val selectedDate = formatCalendarDate(clickedCalendar)
+                showEventsForDate(selectedDate)
+            }
+        })
 
         listView.setOnItemClickListener { _, _, position, _ ->
             val event = eventsForSelectedDate.getOrNull(position) ?: return@setOnItemClickListener
@@ -50,20 +59,18 @@ class CalendarActivity : AppCompatActivity() {
         }
     }
 
-    private fun loadEventsForDate(date: String) {
+    private fun loadAllEvents() {
         val userId = auth.currentUser?.uid ?: return
 
         db.collection("users")
             .document(userId)
             .get()
             .addOnSuccessListener { userDoc ->
-
                 val familyId = userDoc.getString("familyId") ?: return@addOnSuccessListener
 
                 db.collection("families")
                     .document(familyId)
                     .collection("events")
-                    .whereEqualTo("date", date)
                     .get()
                     .addOnSuccessListener { result ->
 
@@ -79,25 +86,83 @@ class CalendarActivity : AppCompatActivity() {
                                 time = doc.getString("time") ?: "",
                                 participants = doc.get("participants") as? List<String> ?: emptyList()
                             )
-                        }.sortedBy { timeToSortableNumber(it.time) }
-
-                        eventsForSelectedDate = events
-
-                        val displayList = events.map {
-                            val statusText =
-                                if (it.status == "pending") " (jóváhagyásra vár)" else ""
-                            "${it.time} - ${it.title}$statusText"
                         }
 
-                        val adapter = ArrayAdapter(
-                            this,
-                            android.R.layout.simple_list_item_1,
-                            displayList
-                        )
+                        allEvents = events
+                        markEventDays(events)
 
-                        listView.adapter = adapter
+                        val today = Calendar.getInstance()
+                        showEventsForDate(formatCalendarDate(today))
                     }
             }
+    }
+
+    private fun markEventDays(events: List<Event>) {
+        val calendarDays = mutableListOf<CalendarDay>()
+
+        for (event in events) {
+            val calendar = parseEventDate(event.date) ?: continue
+
+            val calendarDay = CalendarDay(calendar)
+
+            val iconRes = if (event.status == "pending") {
+                android.R.drawable.presence_away
+            } else {
+                android.R.drawable.presence_online
+            }
+
+            calendarDay.imageResource = iconRes
+            calendarDays.add(calendarDay)
+        }
+
+        calendarView.setCalendarDays(calendarDays)
+    }
+
+    private fun showEventsForDate(date: String) {
+        val events = allEvents
+            .filter { it.date == date }
+            .sortedBy { timeToSortableNumber(it.time) }
+
+        eventsForSelectedDate = events
+
+        val displayList = events.map {
+            val statusText = if (it.status == "pending") " (jóváhagyásra vár)" else ""
+            "${it.time} - ${it.title}$statusText"
+        }
+
+        val adapter = ArrayAdapter(
+            this,
+            android.R.layout.simple_list_item_1,
+            displayList
+        )
+
+        listView.adapter = adapter
+    }
+
+    private fun parseEventDate(date: String): Calendar? {
+        val parts = date.split(".")
+        if (parts.size != 3) return null
+
+        val year = parts[0].toIntOrNull() ?: return null
+        val month = parts[1].toIntOrNull() ?: return null
+        val day = parts[2].toIntOrNull() ?: return null
+
+        return Calendar.getInstance().apply {
+            set(Calendar.YEAR, year)
+            set(Calendar.MONTH, month - 1)
+            set(Calendar.DAY_OF_MONTH, day)
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+    }
+
+    private fun formatCalendarDate(calendar: Calendar): String {
+        val year = calendar.get(Calendar.YEAR)
+        val month = calendar.get(Calendar.MONTH) + 1
+        val day = calendar.get(Calendar.DAY_OF_MONTH)
+        return "$year.$month.$day"
     }
 
     private fun timeToSortableNumber(time: String): Int {

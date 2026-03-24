@@ -15,6 +15,8 @@ class AddProfileActivity : AppCompatActivity() {
     private lateinit var etName: EditText
     private lateinit var etBreed: EditText
     private lateinit var etBirthDate: EditText
+    private lateinit var etSchoolOrWork: EditText
+    private lateinit var etFavorites: EditText
     private lateinit var etNote: EditText
     private lateinit var btnSave: Button
 
@@ -30,25 +32,28 @@ class AddProfileActivity : AppCompatActivity() {
         etName = findViewById(R.id.etName)
         etBreed = findViewById(R.id.etBreed)
         etBirthDate = findViewById(R.id.etBirthDate)
+        etSchoolOrWork = findViewById(R.id.etSchoolOrWork)
+        etFavorites = findViewById(R.id.etFavorites)
         etNote = findViewById(R.id.etNote)
         btnSave = findViewById(R.id.btnSave)
 
         type = intent.getStringExtra("type") ?: "child"
         profileId = intent.getStringExtra("profileId")
 
-        // 🔥 HA GYEREK → mezők elrejtése
-        if (type == "child") {
-            etBreed.visibility = View.GONE   // csak ezt rejtjük el
-        }
+        setupFieldsByType()
 
         val existingName = intent.getStringExtra("name")
         val existingBreed = intent.getStringExtra("breed")
         val existingBirthDate = intent.getStringExtra("birthDate")
+        val existingSchoolOrWork = intent.getStringExtra("schoolOrWork")
+        val existingFavorites = intent.getStringExtra("favorites")
         val existingNote = intent.getStringExtra("note")
 
         if (existingName != null) etName.setText(existingName)
         if (existingBreed != null) etBreed.setText(existingBreed)
         if (existingBirthDate != null) etBirthDate.setText(existingBirthDate)
+        if (existingSchoolOrWork != null) etSchoolOrWork.setText(existingSchoolOrWork)
+        if (existingFavorites != null) etFavorites.setText(existingFavorites)
         if (existingNote != null) etNote.setText(existingNote)
 
         btnSave.setOnClickListener {
@@ -56,9 +61,20 @@ class AddProfileActivity : AppCompatActivity() {
         }
     }
 
-    private fun saveProfile() {
+    private fun setupFieldsByType() {
+        if (type == "child") {
+            etBreed.visibility = View.GONE
+            etSchoolOrWork.visibility = View.VISIBLE
+            etFavorites.visibility = View.VISIBLE
+        } else if (type == "animal") {
+            etBreed.visibility = View.VISIBLE
+            etSchoolOrWork.visibility = View.GONE
+            etFavorites.visibility = View.GONE
+        }
+    }
 
-        val name = etName.text.toString()
+    private fun saveProfile() {
+        val name = etName.text.toString().trim()
         val familyId = intent.getStringExtra("familyId") ?: return
 
         if (name.isEmpty()) {
@@ -67,23 +83,15 @@ class AddProfileActivity : AppCompatActivity() {
         }
 
         val profile = Profile(
-                id = profileId ?: "",
+            id = profileId ?: "",
             familyId = familyId,
             name = name,
             type = type,
-            breed = etBreed.text.toString(),
-            birthDate = etBirthDate.text.toString(),
-            note = etNote.text.toString()
-//            id = profileId ?: "",
-//            familyId = familyId,
-//            name = name,
-//            type = type,
-//            breed = if (type == "animal") etBreed.text.toString() else "",
-//
-//            birthDate = if (type == "animal") etBirthDate.text.toString() else "",
-//            note = if (type == "animal") etNote.text.toString() else ""
-
-
+            breed = if (type == "animal") etBreed.text.toString().trim() else "",
+            birthDate = etBirthDate.text.toString().trim(),
+            schoolOrWork = if (type == "child") etSchoolOrWork.text.toString().trim() else "",
+            favorites = if (type == "child") etFavorites.text.toString().trim() else "",
+            note = etNote.text.toString().trim()
         )
 
         if (profileId == null) {
