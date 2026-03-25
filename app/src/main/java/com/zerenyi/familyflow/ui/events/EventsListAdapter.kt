@@ -1,7 +1,7 @@
 package com.zerenyi.familyflow.ui.events
 
 import android.content.Context
-import android.graphics.Color
+import android.graphics.Paint
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -26,14 +26,28 @@ class EventsListAdapter(
 
         tvEventTitle.text = "${event.date} - ${event.time} - ${event.title}"
 
-        if (event.status == "pending") {
-            tvEventStatus.text = "Jóváhagyásra vár"
-            tvEventTitle.alpha = 0.5f
-            tvEventStatus.alpha = 0.5f
-        } else {
-            tvEventStatus.text = "Jóváhagyott"
-            tvEventTitle.alpha = 1.0f
-            tvEventStatus.alpha = 1.0f
+        tvEventTitle.paintFlags = tvEventTitle.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
+
+        when (event.status) {
+            "pending" -> {
+                tvEventStatus.text = "Jóváhagyásra vár"
+                tvEventTitle.alpha = 0.5f
+                tvEventStatus.alpha = 0.5f
+            }
+
+            "rejected" -> {
+                tvEventStatus.text = "Elutasított"
+                tvEventTitle.alpha = 0.6f
+                tvEventStatus.alpha = 0.6f
+                tvEventTitle.paintFlags =
+                    tvEventTitle.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
+            }
+
+            else -> {
+                tvEventStatus.text = "Jóváhagyott"
+                tvEventTitle.alpha = 1.0f
+                tvEventStatus.alpha = 1.0f
+            }
         }
 
         return view

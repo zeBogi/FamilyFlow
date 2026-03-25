@@ -129,6 +129,17 @@ class EventRepository {
             }
     }
 
+    fun rejectEvent(familyId: String, eventId: String, onSuccess: () -> Unit) {
+        db.collection("families")
+            .document(familyId)
+            .collection("events")
+            .document(eventId)
+            .update("status", "rejected")
+            .addOnSuccessListener {
+                onSuccess()
+            }
+    }
+
     private fun dateToSortableNumber(date: String): Int {
         val parts = date.split(".")
         if (parts.size != 3) return Int.MAX_VALUE

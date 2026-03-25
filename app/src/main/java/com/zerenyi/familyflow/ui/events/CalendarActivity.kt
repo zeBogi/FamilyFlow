@@ -140,20 +140,29 @@ class CalendarActivity : AppCompatActivity() {
     }
 
     private fun markEventDays(events: List<Event>) {
+
+        val eventsByDate = events.groupBy { it.date }
+
         val calendarDays = mutableListOf<CalendarDay>()
 
-        for (event in events) {
-            val calendar = parseEventDate(event.date) ?: continue
+        for ((date, dayEvents) in eventsByDate) {
+
+            val calendar = parseEventDate(date) ?: continue
             val calendarDay = CalendarDay(calendar)
 
-            val iconRes = if (event.status == "pending") {
-                android.R.drawable.presence_away
-            } else {
-                android.R.drawable.presence_online
+            val hasPending = dayEvents.any { it.status == "pending" }
+            val hasApproved = dayEvents.any { it.status == "approved" }
+
+            val iconRes = when {
+                hasPending -> android.R.drawable.presence_away   // 🟡 sárga
+                hasApproved -> android.R.drawable.presence_online // 🟢 zöld
+                else -> null // csak rejected → nem jelöljük
             }
 
-            calendarDay.imageResource = iconRes
-            calendarDays.add(calendarDay)
+            if (iconRes != null) {
+                calendarDay.imageResource = iconRes
+                calendarDays.add(calendarDay)
+            }
         }
 
         calendarView.setCalendarDays(calendarDays)
@@ -166,22 +175,17 @@ class CalendarActivity : AppCompatActivity() {
 
         eventsForSelectedDate = events
 
-        val displayList = if (events.isEmpty()) {
-            listOf("Nincs esemény ezen a napon")
+        if (events.isEmpty()) {
+            val adapter = ArrayAdapter(
+                this,
+                android.R.layout.simple_list_item_1,
+                listOf("Nincs esemény ezen a napon")
+            )
+            listView.adapter = adapter
         } else {
-            events.map {
-                val statusText = if (it.status == "pending") " (jóváhagyásra vár)" else ""
-                "${it.time} - ${it.title}$statusText"
-            }
+            val adapter = CalendarDayEventsAdapter(this, events)
+            listView.adapter = adapter
         }
-
-        val adapter = ArrayAdapter(
-            this,
-            android.R.layout.simple_list_item_1,
-            displayList
-        )
-
-        listView.adapter = adapter
     }
 
     private fun updateMonthTitle() {

@@ -2,6 +2,7 @@ package com.zerenyi.familyflow.ui.events
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
@@ -10,7 +11,6 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.zerenyi.familyflow.R
 import com.zerenyi.familyflow.repository.EventRepository
-import android.view.View
 
 class EventDetailActivity : AppCompatActivity() {
 
@@ -27,10 +27,12 @@ class EventDetailActivity : AppCompatActivity() {
     private lateinit var tvDescription: TextView
     private lateinit var tvParticipants: TextView
     private lateinit var tvStatus: TextView
+    private lateinit var tvCreatedBy: TextView
 
     private lateinit var btnDeleteEvent: Button
     private lateinit var btnEditEvent: Button
     private lateinit var btnApproveEvent: Button
+    private lateinit var btnRejectEvent: Button
 
     private var currentStatus: String = "pending"
     private var currentCreatedBy: String = ""
@@ -49,10 +51,12 @@ class EventDetailActivity : AppCompatActivity() {
         tvDescription = findViewById(R.id.tvDescription)
         tvParticipants = findViewById(R.id.tvParticipants)
         tvStatus = findViewById(R.id.tvStatus)
+        tvCreatedBy = findViewById(R.id.tvCreatedBy)
 
         btnDeleteEvent = findViewById(R.id.btnDeleteEvent)
         btnEditEvent = findViewById(R.id.btnEditEvent)
         btnApproveEvent = findViewById(R.id.btnApproveEvent)
+        btnRejectEvent = findViewById(R.id.btnRejectEvent)
 
         btnDeleteEvent.setOnClickListener {
             if (eventId.isEmpty() || familyId.isEmpty()) {
@@ -81,6 +85,13 @@ class EventDetailActivity : AppCompatActivity() {
         btnApproveEvent.setOnClickListener {
             repository.approveEvent(familyId, eventId) {
                 Toast.makeText(this, "Esemény jóváhagyva", Toast.LENGTH_SHORT).show()
+                loadEventDetails()
+            }
+        }
+
+        btnRejectEvent.setOnClickListener {
+            repository.rejectEvent(familyId, eventId) {
+                Toast.makeText(this, "Esemény elutasítva", Toast.LENGTH_SHORT).show()
                 loadEventDetails()
             }
         }
@@ -128,7 +139,9 @@ class EventDetailActivity : AppCompatActivity() {
                 tvDate.text = date
                 tvTime.text = time
                 tvDescription.text = description
-                tvStatus.text = if (status == "approved") "Jóváhagyott" else "Jóváhagyásra vár"
+                tvStatus.text = statusToHungarian(status)
+
+                loadCreatorName(createdBy)
 
                 if (participantIds.isEmpty()) {
                     tvParticipants.text = "Nincsenek résztvevők"
@@ -136,7 +149,47 @@ class EventDetailActivity : AppCompatActivity() {
                     loadParticipantNames(participantIds)
                 }
 
-                checkApprovalVisibility(status)
+                setupPermissions(status)
+            }
+            .addOnFailureListener {
+                Toast.makeText(this, "Hiba történt az esemény betöltésekor", Toast.LENGTH_SHORT).show()
+            }
+    }
+
+    private fun setupPermissions(status: String) {
+        val userId = auth.currentUser?.uid ?: return
+
+        db.collection("users")
+            .document(userId)
+            .get()
+            .addOnSuccessListener { userDoc ->
+
+                val role = userDoc.getString("role") ?: ""
+
+                val isParent = role == "parent"
+                val isCreator = userId == currentCreatedBy
+
+                if (isParent || isCreator) {
+                    btnEditEvent.visibility = View.VISIBLE
+                    btnDeleteEvent.visibility = View.VISIBLE
+                } else {
+                    btnEditEvent.visibility = View.GONE
+                    btnDeleteEvent.visibility = View.GONE
+                }
+
+                val shouldShowDecisionButtons = status == "pending" && isParent
+
+                btnApproveEvent.visibility =
+                    if (shouldShowDecisionButtons) View.VISIBLE else View.GONE
+
+                btnRejectEvent.visibility =
+                    if (shouldShowDecisionButtons) View.VISIBLE else View.GONE
+            }
+            .addOnFailureListener {
+                btnEditEvent.visibility = View.GONE
+                btnDeleteEvent.visibility = View.GONE
+                btnApproveEvent.visibility = View.GONE
+                btnRejectEvent.visibility = View.GONE
             }
     }
 
@@ -162,23 +215,35 @@ class EventDetailActivity : AppCompatActivity() {
                     if (names.isEmpty()) "Nincsenek résztvevők"
                     else names.joinToString(", ")
             }
+            .addOnFailureListener {
+                tvParticipants.text = "Nincsenek résztvevők"
+            }
     }
 
-    private fun checkApprovalVisibility(status: String) {
-        val userId = auth.currentUser?.uid ?: return
+    private fun loadCreatorName(createdBy: String) {
+        if (createdBy.isEmpty()) {
+            tvCreatedBy.text = "Ismeretlen"
+            return
+        }
 
         db.collection("users")
-            .document(userId)
+            .document(createdBy)
             .get()
             .addOnSuccessListener { userDoc ->
-                val role = userDoc.getString("role") ?: ""
-
-                btnApproveEvent.visibility =
-                    if (status == "pending" && role == "parent") {
-                        View.VISIBLE
-                    } else {
-                        View.GONE
-                    }
+                val creatorName = userDoc.getString("name") ?: "Ismeretlen"
+                tvCreatedBy.text = creatorName
             }
+            .addOnFailureListener {
+                tvCreatedBy.text = "Ismeretlen"
+            }
+    }
+
+    private fun statusToHungarian(status: String): String {
+        return when (status) {
+            "approved" -> "Jóváhagyott"
+            "pending" -> "Jóváhagyásra vár"
+            "rejected" -> "Elutasított"
+            else -> status
+        }
     }
 }
