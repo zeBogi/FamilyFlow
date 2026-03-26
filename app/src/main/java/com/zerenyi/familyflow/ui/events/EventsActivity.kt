@@ -21,7 +21,7 @@ class EventsActivity : AppCompatActivity() {
 
         listEvents = findViewById(R.id.listEvents)
 
-        val addEventButton = findViewById<Button>(R.id.btnAddEvent)
+        val addEventButton = findViewById<com.google.android.material.floatingactionbutton.FloatingActionButton>(R.id.fabAddEvent)
         addEventButton.setOnClickListener {
             val intent = Intent(this, AddEventActivity::class.java)
             startActivity(intent)

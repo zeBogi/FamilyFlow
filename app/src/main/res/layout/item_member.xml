@@ -2,10 +2,11 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:minHeight="72dp"
+    android:minHeight="80dp"
+    android:orientation="horizontal"
     android:gravity="center_vertical"
-    android:orientation="horizontal">
-
+    android:paddingVertical="12dp"
+    android:paddingHorizontal="4dp">
 
     <FrameLayout
         android:layout_width="48dp"
@@ -15,35 +16,41 @@
             android:id="@+id/imgProfile"
             android:layout_width="48dp"
             android:layout_height="48dp"
-            android:scaleType="centerCrop"/>
+            android:scaleType="centerCrop" />
 
         <TextView
             android:id="@+id/tvInitials"
             android:layout_width="48dp"
             android:layout_height="48dp"
+            android:background="@drawable/circle_background"
             android:gravity="center"
             android:text="AA"
-            android:textStyle="bold"
             android:textSize="16sp"
-            android:background="@drawable/circle_background"/>
-
+            android:textStyle="bold" />
     </FrameLayout>
 
-    <TextView
-        android:id="@+id/tvName"
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Name"
-        android:textSize="18sp"
-        android:textStyle="bold"/>
+        android:orientation="vertical">
 
-    <TextView
-        android:id="@+id/tvRole"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Role"
-        android:textSize="14sp"
-        android:textColor="#777777"/>
+        <TextView
+            android:id="@+id/tvName"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Name"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvRole"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="Role"
+            android:textColor="#777777"
+            android:textSize="14sp" />
+    </LinearLayout>
 
 </LinearLayout>
