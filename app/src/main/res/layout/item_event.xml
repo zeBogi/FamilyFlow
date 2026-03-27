@@ -9,6 +9,7 @@
     android:paddingVertical="12dp"
     android:paddingHorizontal="12dp">
 
+    <!-- CÍM -->
     <TextView
         android:id="@+id/tvEventTitle"
         android:layout_width="match_parent"
@@ -17,12 +18,13 @@
         android:textSize="20sp"
         android:textStyle="bold" />
 
+    <!-- STÁTUSZ + (KÖTELEZŐ ha kell) -->
     <TextView
         android:id="@+id/tvEventStatus"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
-        android:text="Jóváhagyásra vár"
+        android:text="Jóváhagyott"
         android:textSize="14sp" />
 
 </LinearLayout>
