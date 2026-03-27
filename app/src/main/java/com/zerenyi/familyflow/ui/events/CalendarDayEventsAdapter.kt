@@ -24,8 +24,9 @@ class CalendarDayEventsAdapter(
 
         val event = events[position]
 
-        tvEventTitle.text = "${event.time} - ${event.title}"
-        tvEventTitle.paintFlags = tvEventTitle.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
+        tvEventTitle.text = "${event.startTime} - ${event.title}"
+        tvEventTitle.paintFlags =
+            tvEventTitle.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
 
         when (event.status) {
             "pending" -> {

@@ -23,9 +23,11 @@ class EventDetailActivity : AppCompatActivity() {
 
     private lateinit var tvTitle: TextView
     private lateinit var tvDate: TextView
-    private lateinit var tvTime: TextView
+    private lateinit var tvTimeRange: TextView
+    private lateinit var tvLocation: TextView
     private lateinit var tvDescription: TextView
-    private lateinit var tvParticipants: TextView
+    private lateinit var tvRequiredParticipants: TextView
+    private lateinit var tvOptionalParticipants: TextView
     private lateinit var tvStatus: TextView
     private lateinit var tvCreatedBy: TextView
 
@@ -34,9 +36,9 @@ class EventDetailActivity : AppCompatActivity() {
     private lateinit var btnApproveEvent: Button
     private lateinit var btnRejectEvent: Button
 
-    private var currentStatus: String = "pending"
     private var currentCreatedBy: String = ""
-    private var currentParticipantIds: List<String> = emptyList()
+    private var currentRequiredParticipantIds: List<String> = emptyList()
+    private var currentOptionalParticipantIds: List<String> = emptyList()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -47,9 +49,11 @@ class EventDetailActivity : AppCompatActivity() {
 
         tvTitle = findViewById(R.id.tvTitle)
         tvDate = findViewById(R.id.tvDate)
-        tvTime = findViewById(R.id.tvTime)
+        tvTimeRange = findViewById(R.id.tvTimeRange)
+        tvLocation = findViewById(R.id.tvLocation)
         tvDescription = findViewById(R.id.tvDescription)
-        tvParticipants = findViewById(R.id.tvParticipants)
+        tvRequiredParticipants = findViewById(R.id.tvRequiredParticipants)
+        tvOptionalParticipants = findViewById(R.id.tvOptionalParticipants)
         tvStatus = findViewById(R.id.tvStatus)
         tvCreatedBy = findViewById(R.id.tvCreatedBy)
 
@@ -76,9 +80,12 @@ class EventDetailActivity : AppCompatActivity() {
             intent.putExtra("familyId", familyId)
             intent.putExtra("title", tvTitle.text.toString())
             intent.putExtra("date", tvDate.text.toString())
-            intent.putExtra("time", tvTime.text.toString())
+            intent.putExtra("location", tvLocation.text.toString())
+            intent.putExtra("startTime", extractStartTime(tvTimeRange.text.toString()))
+            intent.putExtra("endTime", extractEndTime(tvTimeRange.text.toString()))
             intent.putExtra("description", tvDescription.text.toString())
-            intent.putStringArrayListExtra("participants", ArrayList(currentParticipantIds))
+            intent.putStringArrayListExtra("requiredParticipants", ArrayList(currentRequiredParticipantIds))
+            intent.putStringArrayListExtra("optionalParticipants", ArrayList(currentOptionalParticipantIds))
             startActivity(intent)
         }
 
@@ -125,34 +132,76 @@ class EventDetailActivity : AppCompatActivity() {
 
                 val title = document.getString("title") ?: ""
                 val date = document.getString("date") ?: ""
-                val time = document.getString("time") ?: ""
+                val location = document.getString("location") ?: ""
+                val startTime = document.getString("startTime") ?: ""
+                val endTime = document.getString("endTime") ?: ""
                 val description = document.getString("description") ?: ""
-                val participantIds = document.get("participants") as? List<String> ?: emptyList()
+                val requiredParticipantIds =
+                    document.get("requiredParticipants") as? List<String> ?: emptyList()
+                val optionalParticipantIds =
+                    document.get("optionalParticipants") as? List<String> ?: emptyList()
                 val status = document.getString("status") ?: "pending"
                 val createdBy = document.getString("createdBy") ?: ""
 
-                currentStatus = status
                 currentCreatedBy = createdBy
-                currentParticipantIds = participantIds
+                currentRequiredParticipantIds = requiredParticipantIds
+                currentOptionalParticipantIds = optionalParticipantIds
 
                 tvTitle.text = title
                 tvDate.text = date
-                tvTime.text = time
+                tvLocation.text =
+                    if (location.isBlank()) "Nincs megadva" else location
+                tvTimeRange.text =
+                    if (startTime.isBlank() && endTime.isBlank()) "Nincs megadva"
+                    else "$startTime - $endTime"
                 tvDescription.text = description
                 tvStatus.text = statusToHungarian(status)
 
                 loadCreatorName(createdBy)
-
-                if (participantIds.isEmpty()) {
-                    tvParticipants.text = "Nincsenek résztvevők"
-                } else {
-                    loadParticipantNames(participantIds)
-                }
-
+                loadParticipantNames(requiredParticipantIds, optionalParticipantIds)
                 setupPermissions(status)
             }
             .addOnFailureListener {
                 Toast.makeText(this, "Hiba történt az esemény betöltésekor", Toast.LENGTH_SHORT).show()
+            }
+    }
+
+    private fun loadParticipantNames(
+        requiredParticipantIds: List<String>,
+        optionalParticipantIds: List<String>
+    ) {
+        db.collection("families")
+            .document(familyId)
+            .collection("profiles")
+            .get()
+            .addOnSuccessListener { result ->
+
+                val requiredNames = mutableListOf<String>()
+                val optionalNames = mutableListOf<String>()
+
+                for (doc in result) {
+                    val name = doc.getString("name") ?: continue
+
+                    if (requiredParticipantIds.contains(doc.id)) {
+                        requiredNames.add(name)
+                    }
+
+                    if (optionalParticipantIds.contains(doc.id)) {
+                        optionalNames.add(name)
+                    }
+                }
+
+                tvRequiredParticipants.text =
+                    if (requiredNames.isEmpty()) "Nincsenek kötelező résztvevők"
+                    else requiredNames.joinToString(", ")
+
+                tvOptionalParticipants.text =
+                    if (optionalNames.isEmpty()) "Nincsenek opcionális résztvevők"
+                    else optionalNames.joinToString(", ")
+            }
+            .addOnFailureListener {
+                tvRequiredParticipants.text = "Nincsenek kötelező résztvevők"
+                tvOptionalParticipants.text = "Nincsenek opcionális résztvevők"
             }
     }
 
@@ -165,7 +214,6 @@ class EventDetailActivity : AppCompatActivity() {
             .addOnSuccessListener { userDoc ->
 
                 val role = userDoc.getString("role") ?: ""
-
                 val isParent = role == "parent"
                 val isCreator = userId == currentCreatedBy
 
@@ -178,45 +226,14 @@ class EventDetailActivity : AppCompatActivity() {
                 }
 
                 val shouldShowDecisionButtons = status == "pending" && isParent
-
-                btnApproveEvent.visibility =
-                    if (shouldShowDecisionButtons) View.VISIBLE else View.GONE
-
-                btnRejectEvent.visibility =
-                    if (shouldShowDecisionButtons) View.VISIBLE else View.GONE
+                btnApproveEvent.visibility = if (shouldShowDecisionButtons) View.VISIBLE else View.GONE
+                btnRejectEvent.visibility = if (shouldShowDecisionButtons) View.VISIBLE else View.GONE
             }
             .addOnFailureListener {
                 btnEditEvent.visibility = View.GONE
                 btnDeleteEvent.visibility = View.GONE
                 btnApproveEvent.visibility = View.GONE
                 btnRejectEvent.visibility = View.GONE
-            }
-    }
-
-    private fun loadParticipantNames(participantIds: List<String>) {
-        db.collection("families")
-            .document(familyId)
-            .collection("profiles")
-            .get()
-            .addOnSuccessListener { result ->
-
-                val names = mutableListOf<String>()
-
-                for (doc in result) {
-                    if (participantIds.contains(doc.id)) {
-                        val name = doc.getString("name")
-                        if (name != null) {
-                            names.add(name)
-                        }
-                    }
-                }
-
-                tvParticipants.text =
-                    if (names.isEmpty()) "Nincsenek résztvevők"
-                    else names.joinToString(", ")
-            }
-            .addOnFailureListener {
-                tvParticipants.text = "Nincsenek résztvevők"
             }
     }
 
@@ -245,5 +262,13 @@ class EventDetailActivity : AppCompatActivity() {
             "rejected" -> "Elutasított"
             else -> status
         }
+    }
+
+    private fun extractStartTime(timeRange: String): String {
+        return timeRange.split(" - ").getOrNull(0) ?: ""
+    }
+
+    private fun extractEndTime(timeRange: String): String {
+        return timeRange.split(" - ").getOrNull(1) ?: ""
     }
 }

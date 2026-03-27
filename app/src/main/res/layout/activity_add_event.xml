@@ -5,52 +5,85 @@
     android:orientation="vertical"
     android:padding="16dp">
 
-    <EditText
-        android:id="@+id/etTitle"
+    <ScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Esemény címe" />
+        android:fillViewport="false">
 
-    <EditText
-        android:id="@+id/etDescription"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:hint="Leírás" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
 
-    <Button
-        android:id="@+id/btnPickDate"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:text="Dátum kiválasztása" />
+            <EditText
+                android:id="@+id/etTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Esemény címe" />
 
-    <TextView
-        android:id="@+id/tvSelectedDate"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:padding="8dp"
-        android:text="Nincs kiválasztva" />
+            <EditText
+                android:id="@+id/etDescription"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:hint="Leírás" />
 
-    <Button
-        android:id="@+id/btnPickTime"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Idő kiválasztása" />
+            <EditText
+                android:id="@+id/etLocation"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:hint="Helyszín" />
 
-    <TextView
-        android:id="@+id/tvSelectedTime"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:padding="8dp"
-        android:text="Nincs kiválasztva" />
+            <Button
+                android:id="@+id/btnPickDate"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Dátum kiválasztása" />
 
-    <Button
-        android:id="@+id/btnSaveEvent"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:text="Mentés" />
+            <TextView
+                android:id="@+id/tvSelectedDate"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:padding="8dp"
+                android:text="Nincs kiválasztva" />
+
+            <Button
+                android:id="@+id/btnPickStartTime"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Kezdési idő kiválasztása" />
+
+            <TextView
+                android:id="@+id/tvSelectedStartTime"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:padding="8dp"
+                android:text="Nincs kiválasztva" />
+
+            <Button
+                android:id="@+id/btnPickEndTime"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Befejezési idő kiválasztása" />
+
+            <TextView
+                android:id="@+id/tvSelectedEndTime"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:padding="8dp"
+                android:text="Nincs kiválasztva" />
+
+            <Button
+                android:id="@+id/btnSaveEvent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Mentés" />
+
+        </LinearLayout>
+    </ScrollView>
 
     <TextView
         android:layout_width="match_parent"
@@ -62,7 +95,7 @@
         android:textStyle="bold" />
 
     <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/recyclerProfiles"
+        android:id="@+id/recyclerParticipants"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"

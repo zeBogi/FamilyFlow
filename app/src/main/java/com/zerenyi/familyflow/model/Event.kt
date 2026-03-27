@@ -8,6 +8,9 @@ data class Event(
     val title: String = "",
     val description: String = "",
     val date: String = "",
-    val time: String = "",
-    val participants: List<String> = emptyList()
+    val location: String = "",
+    val startTime: String = "",
+    val endTime: String = "",
+    val requiredParticipants: List<String> = emptyList(),
+    val optionalParticipants: List<String> = emptyList()
 )

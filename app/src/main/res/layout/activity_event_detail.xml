@@ -4,104 +4,131 @@
     android:layout_height="match_parent">
 
     <LinearLayout
-        android:orientation="vertical"
-        android:padding="24dp"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
 
-        <!-- CÍM -->
         <TextView
             android:id="@+id/tvTitle"
-            android:textSize="28sp"
-            android:textStyle="bold"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:layout_marginTop="40dp"
             android:layout_marginBottom="24dp"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Cím" />
+            android:text="Cím"
+            android:textSize="28sp"
+            android:textStyle="bold" />
 
-        <!-- DÁTUM -->
         <TextView
             android:id="@+id/tvDate"
-            android:textSize="18sp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Dátum" />
+            android:text="Dátum"
+            android:textSize="18sp" />
 
-        <!-- IDŐ -->
         <TextView
-            android:id="@+id/tvTime"
-            android:textSize="18sp"
-            android:layout_marginBottom="24dp"
+            android:id="@+id/tvTimeRange"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Idő" />
+            android:layout_marginBottom="24dp"
+            android:text="Időintervallum"
+            android:textSize="18sp" />
 
-        <!-- LEÍRÁS CÍM -->
+        <TextView
+            android:text="Helyszín"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvLocation"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="24dp"
+            android:text="Nincs megadva"
+            android:textSize="16sp" />
+
         <TextView
             android:text="Leírás"
-            android:textStyle="bold"
-            android:textSize="20sp"
-            android:layout_marginBottom="8dp"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:textSize="20sp"
+            android:textStyle="bold" />
 
-        <!-- LEÍRÁS -->
         <TextView
             android:id="@+id/tvDescription"
-            android:textSize="16sp"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Leírás szöveg" />
+            android:text="Leírás szöveg"
+            android:textSize="16sp" />
 
         <TextView
-            android:text="Résztvevők"
-            android:textStyle="bold"
-            android:textSize="20sp"
+            android:text="Kötelező résztvevők"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:layout_marginBottom="8dp"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
+            android:textSize="20sp"
+            android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/tvParticipants"
-            android:textSize="16sp"
+            android:id="@+id/tvRequiredParticipants"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Nincsenek résztvevők" />
+            android:text="Nincsenek kötelező résztvevők"
+            android:textSize="16sp" />
+
+        <TextView
+            android:text="Opcionális résztvevők"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:layout_marginBottom="8dp"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvOptionalParticipants"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Nincsenek opcionális résztvevők"
+            android:textSize="16sp" />
 
         <TextView
             android:text="Állapot"
-            android:textStyle="bold"
-            android:textSize="20sp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:layout_marginBottom="8dp"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
+            android:textSize="20sp"
+            android:textStyle="bold" />
 
         <TextView
             android:id="@+id/tvStatus"
-            android:textSize="16sp"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="függőben" />
+            android:text="függőben"
+            android:textSize="16sp" />
 
         <TextView
             android:text="Létrehozta"
-            android:textStyle="bold"
-            android:textSize="20sp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:layout_marginBottom="8dp"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
+            android:textSize="20sp"
+            android:textStyle="bold" />
 
         <TextView
             android:id="@+id/tvCreatedBy"
-            android:textSize="16sp"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Betöltés..." />
+            android:text="Betöltés..."
+            android:textSize="16sp" />
 
         <Button
             android:id="@+id/btnApproveEvent"

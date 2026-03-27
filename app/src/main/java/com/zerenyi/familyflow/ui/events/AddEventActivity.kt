@@ -22,15 +22,17 @@ class AddEventActivity : AppCompatActivity() {
     private val repository = EventRepository()
     private val profileRepository = ProfileRepository()
 
-    private lateinit var recyclerProfiles: RecyclerView
-    private lateinit var adapter: ProfileSelectAdapter
+    private lateinit var recyclerParticipants: RecyclerView
+    private lateinit var participantAdapter: EventParticipantSelectAdapter
 
     private var selectedDate: String = ""
-    private var selectedTime: String = ""
+    private var selectedStartTime: String = ""
+    private var selectedEndTime: String = ""
     private var familyId: String = ""
 
     private var eventId: String? = null
-    private var existingParticipants: ArrayList<String> = arrayListOf()
+    private var existingRequiredParticipants: ArrayList<String> = arrayListOf()
+    private var existingOptionalParticipants: ArrayList<String> = arrayListOf()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -38,37 +40,54 @@ class AddEventActivity : AppCompatActivity() {
 
         val titleInput = findViewById<EditText>(R.id.etTitle)
         val descriptionInput = findViewById<EditText>(R.id.etDescription)
+        val locationInput = findViewById<EditText>(R.id.etLocation)
         val saveButton = findViewById<Button>(R.id.btnSaveEvent)
 
         val btnDate = findViewById<Button>(R.id.btnPickDate)
         val tvDate = findViewById<TextView>(R.id.tvSelectedDate)
 
-        val btnTime = findViewById<Button>(R.id.btnPickTime)
-        val tvTime = findViewById<TextView>(R.id.tvSelectedTime)
+        val btnStartTime = findViewById<Button>(R.id.btnPickStartTime)
+        val tvStartTime = findViewById<TextView>(R.id.tvSelectedStartTime)
 
-        recyclerProfiles = findViewById(R.id.recyclerProfiles)
-        recyclerProfiles.layoutManager = LinearLayoutManager(this)
+        val btnEndTime = findViewById<Button>(R.id.btnPickEndTime)
+        val tvEndTime = findViewById<TextView>(R.id.tvSelectedEndTime)
 
+        recyclerParticipants = findViewById(R.id.recyclerParticipants)
+        recyclerParticipants.layoutManager = LinearLayoutManager(this)
+
+        // 🔹 Intent adatok
         eventId = intent.getStringExtra("eventId")
         familyId = intent.getStringExtra("familyId") ?: ""
-        existingParticipants = intent.getStringArrayListExtra("participants") ?: arrayListOf()
+
+        existingRequiredParticipants =
+            intent.getStringArrayListExtra("requiredParticipants") ?: arrayListOf()
+
+        existingOptionalParticipants =
+            intent.getStringArrayListExtra("optionalParticipants") ?: arrayListOf()
 
         val existingTitle = intent.getStringExtra("title") ?: ""
         val existingDescription = intent.getStringExtra("description") ?: ""
+        val existingLocation = intent.getStringExtra("location") ?: ""
         val existingDate = intent.getStringExtra("date") ?: ""
-        val existingTime = intent.getStringExtra("time") ?: ""
+        val existingStartTime = intent.getStringExtra("startTime") ?: ""
+        val existingEndTime = intent.getStringExtra("endTime") ?: ""
 
+        // 🔹 Ha szerkesztés
         if (eventId != null) {
             titleInput.setText(existingTitle)
             descriptionInput.setText(existingDescription)
+            locationInput.setText(existingLocation)
 
             selectedDate = existingDate
-            selectedTime = existingTime
+            selectedStartTime = existingStartTime
+            selectedEndTime = existingEndTime
 
             tvDate.text = if (existingDate.isNotEmpty()) existingDate else "Nincs kiválasztva"
-            tvTime.text = if (existingTime.isNotEmpty()) existingTime else "Nincs kiválasztva"
+            tvStartTime.text = if (existingStartTime.isNotEmpty()) existingStartTime else "Nincs kiválasztva"
+            tvEndTime.text = if (existingEndTime.isNotEmpty()) existingEndTime else "Nincs kiválasztva"
         }
 
+        // 🔹 Profilok betöltése
         if (familyId.isNotEmpty()) {
             loadProfiles()
         } else {
@@ -77,6 +96,7 @@ class AddEventActivity : AppCompatActivity() {
             }
         }
 
+        // 📅 DÁTUM
         btnDate.setOnClickListener {
             val calendar = Calendar.getInstance()
 
@@ -92,29 +112,55 @@ class AddEventActivity : AppCompatActivity() {
             ).show()
         }
 
-        btnTime.setOnClickListener {
-            val calendar = Calendar.getInstance()
-
-            TimePickerDialog(
-                this,
-                { _, h, m ->
-                    selectedTime = String.format("%02d:%02d", h, m)
-                    tvTime.text = selectedTime
-                },
-                calendar.get(Calendar.HOUR_OF_DAY),
-                calendar.get(Calendar.MINUTE),
-                true
-            ).show()
+        // ⏰ KEZDÉS
+        btnStartTime.setOnClickListener {
+            pickTime { selected ->
+                selectedStartTime = selected
+                tvStartTime.text = selectedStartTime
+            }
         }
 
+        // ⏰ BEFEJEZÉS (validációval)
+        btnEndTime.setOnClickListener {
+            pickTime { selected ->
+                val start = timeToMinutes(selectedStartTime)
+                val end = timeToMinutes(selected)
+
+                if (start != -1 && end <= start) {
+                    Toast.makeText(this, "A befejezési idő nem lehet korábbi!", Toast.LENGTH_SHORT).show()
+                } else {
+                    selectedEndTime = selected
+                    tvEndTime.text = selectedEndTime
+                }
+            }
+        }
+
+        // 💾 MENTÉS
         saveButton.setOnClickListener {
 
             val title = titleInput.text.toString().trim()
             val description = descriptionInput.text.toString().trim()
+            val location = locationInput.text.toString().trim()
             val userId = auth.currentUser?.uid
 
-            if (title.isEmpty() || selectedDate.isEmpty() || selectedTime.isEmpty()) {
-                Toast.makeText(this, "Adj meg minden adatot!", Toast.LENGTH_SHORT).show()
+            if (title.isEmpty() || selectedDate.isEmpty() ||
+                selectedStartTime.isEmpty() || selectedEndTime.isEmpty()
+            ) {
+                Toast.makeText(this, "Adj meg minden kötelező adatot!", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            // 🔴 IDŐ VALIDÁCIÓ
+            val start = timeToMinutes(selectedStartTime)
+            val end = timeToMinutes(selectedEndTime)
+
+            if (start == -1 || end == -1) {
+                Toast.makeText(this, "Hibás időformátum", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            if (end <= start) {
+                Toast.makeText(this, "A befejezési idő későbbi kell legyen!", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
@@ -128,7 +174,8 @@ class AddEventActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
-            val selectedProfiles = adapter.getSelectedProfiles()
+            val requiredProfiles = participantAdapter.getRequiredProfiles()
+            val optionalProfiles = participantAdapter.getOptionalProfiles()
 
             db.collection("users")
                 .document(userId)
@@ -137,11 +184,7 @@ class AddEventActivity : AppCompatActivity() {
 
                     val role = userDoc.getString("role") ?: "child"
 
-                    val status = if (role == "parent") {
-                        "approved"
-                    } else {
-                        "pending"
-                    }
+                    val status = if (role == "parent") "approved" else "pending"
 
                     val event = Event(
                         id = eventId ?: "",
@@ -151,8 +194,11 @@ class AddEventActivity : AppCompatActivity() {
                         title = title,
                         description = description,
                         date = selectedDate,
-                        time = selectedTime,
-                        participants = selectedProfiles
+                        location = location,
+                        startTime = selectedStartTime,
+                        endTime = selectedEndTime,
+                        requiredParticipants = requiredProfiles,
+                        optionalParticipants = optionalProfiles
                     )
 
                     if (eventId == null) {
@@ -170,6 +216,21 @@ class AddEventActivity : AppCompatActivity() {
         }
     }
 
+    private fun pickTime(onSelected: (String) -> Unit) {
+        val calendar = Calendar.getInstance()
+
+        TimePickerDialog(
+            this,
+            { _, h, m ->
+                val selected = String.format("%02d:%02d", h, m)
+                onSelected(selected)
+            },
+            calendar.get(Calendar.HOUR_OF_DAY),
+            calendar.get(Calendar.MINUTE),
+            true
+        ).show()
+    }
+
     private fun loadFamilyId(onLoaded: () -> Unit) {
         val userId = auth.currentUser?.uid ?: return
 
@@ -184,12 +245,23 @@ class AddEventActivity : AppCompatActivity() {
 
     private fun loadProfiles() {
         profileRepository.getProfiles(familyId) { profiles ->
-            adapter = ProfileSelectAdapter(profiles)
-            recyclerProfiles.adapter = adapter
+            participantAdapter = EventParticipantSelectAdapter(profiles)
+            recyclerParticipants.adapter = participantAdapter
 
-            if (existingParticipants.isNotEmpty()) {
-                adapter.setSelectedProfiles(existingParticipants)
-            }
+            participantAdapter.setSelections(
+                existingRequiredParticipants,
+                existingOptionalParticipants
+            )
         }
+    }
+
+    private fun timeToMinutes(time: String): Int {
+        val parts = time.split(":")
+        if (parts.size != 2) return -1
+
+        val hour = parts[0].toIntOrNull() ?: return -1
+        val minute = parts[1].toIntOrNull() ?: return -1
+
+        return hour * 60 + minute
     }
 }

@@ -45,7 +45,6 @@ class CalendarActivity : AppCompatActivity() {
         tvCurrentMonth = findViewById(R.id.tvCurrentMonth)
 
         updateMonthTitle()
-
         loadAllEvents()
 
         calendarView.setOnCalendarDayClickListener(object : OnCalendarDayClickListener {
@@ -90,9 +89,12 @@ class CalendarActivity : AppCompatActivity() {
             intent.putExtra("familyId", event.familyId)
             intent.putExtra("title", event.title)
             intent.putExtra("date", event.date)
-            intent.putExtra("time", event.time)
+            intent.putExtra("location", event.location)
+            intent.putExtra("startTime", event.startTime)
+            intent.putExtra("endTime", event.endTime)
             intent.putExtra("description", event.description)
-            intent.putStringArrayListExtra("participants", ArrayList(event.participants))
+            intent.putStringArrayListExtra("requiredParticipants", ArrayList(event.requiredParticipants))
+            intent.putStringArrayListExtra("optionalParticipants", ArrayList(event.optionalParticipants))
             intent.putExtra("status", event.status)
             intent.putExtra("createdBy", event.createdBy)
             startActivity(intent)
@@ -123,8 +125,11 @@ class CalendarActivity : AppCompatActivity() {
                                 title = doc.getString("title") ?: "",
                                 description = doc.getString("description") ?: "",
                                 date = doc.getString("date") ?: "",
-                                time = doc.getString("time") ?: "",
-                                participants = doc.get("participants") as? List<String> ?: emptyList()
+                                location = doc.getString("location") ?: "",
+                                startTime = doc.getString("startTime") ?: "",
+                                endTime = doc.getString("endTime") ?: "",
+                                requiredParticipants = doc.get("requiredParticipants") as? List<String> ?: emptyList(),
+                                optionalParticipants = doc.get("optionalParticipants") as? List<String> ?: emptyList()
                             )
                         }
 
@@ -140,13 +145,10 @@ class CalendarActivity : AppCompatActivity() {
     }
 
     private fun markEventDays(events: List<Event>) {
-
         val eventsByDate = events.groupBy { it.date }
-
         val calendarDays = mutableListOf<CalendarDay>()
 
         for ((date, dayEvents) in eventsByDate) {
-
             val calendar = parseEventDate(date) ?: continue
             val calendarDay = CalendarDay(calendar)
 
@@ -154,9 +156,9 @@ class CalendarActivity : AppCompatActivity() {
             val hasApproved = dayEvents.any { it.status == "approved" }
 
             val iconRes = when {
-                hasPending -> android.R.drawable.presence_away   // 🟡 sárga
-                hasApproved -> android.R.drawable.presence_online // 🟢 zöld
-                else -> null // csak rejected → nem jelöljük
+                hasPending -> android.R.drawable.presence_away
+                hasApproved -> android.R.drawable.presence_online
+                else -> null
             }
 
             if (iconRes != null) {
@@ -171,7 +173,7 @@ class CalendarActivity : AppCompatActivity() {
     private fun showEventsForDate(date: String) {
         val events = allEvents
             .filter { it.date == date }
-            .sortedBy { timeToSortableNumber(it.time) }
+            .sortedBy { timeToSortableNumber(it.startTime) }
 
         eventsForSelectedDate = events
 
