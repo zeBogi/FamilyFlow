@@ -12,5 +12,6 @@ data class Event(
     val startTime: String = "",
     val endTime: String = "",
     val requiredParticipants: List<String> = emptyList(),
-    val optionalParticipants: List<String> = emptyList()
+    val optionalParticipants: List<String> = emptyList(),
+    val optionalResponses: Map<String, String> = emptyMap()
 )

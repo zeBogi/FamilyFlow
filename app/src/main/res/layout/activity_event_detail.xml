@@ -36,10 +36,10 @@
             android:textSize="18sp" />
 
         <TextView
-            android:text="Helyszín"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
+            android:text="Helyszín"
             android:textSize="20sp"
             android:textStyle="bold" />
 
@@ -52,10 +52,10 @@
             android:textSize="16sp" />
 
         <TextView
-            android:text="Leírás"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
+            android:text="Leírás"
             android:textSize="20sp"
             android:textStyle="bold" />
 
@@ -67,11 +67,11 @@
             android:textSize="16sp" />
 
         <TextView
-            android:text="Kötelező résztvevők"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:layout_marginBottom="8dp"
+            android:text="Kötelező résztvevők"
             android:textSize="20sp"
             android:textStyle="bold" />
 
@@ -83,27 +83,26 @@
             android:textSize="16sp" />
 
         <TextView
-            android:text="Opcionális résztvevők"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:layout_marginBottom="8dp"
+            android:text="Opcionális résztvevők"
             android:textSize="20sp"
             android:textStyle="bold" />
 
-        <TextView
-            android:id="@+id/tvOptionalParticipants"
+        <ListView
+            android:id="@+id/listOptionalParticipants"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Nincsenek opcionális résztvevők"
-            android:textSize="16sp" />
+            android:dividerHeight="0dp" />
 
         <TextView
-            android:text="Állapot"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:layout_marginBottom="8dp"
+            android:text="Állapot"
             android:textSize="20sp"
             android:textStyle="bold" />
 
@@ -115,11 +114,11 @@
             android:textSize="16sp" />
 
         <TextView
-            android:text="Létrehozta"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:layout_marginBottom="8dp"
+            android:text="Létrehozta"
             android:textSize="20sp"
             android:textStyle="bold" />
 

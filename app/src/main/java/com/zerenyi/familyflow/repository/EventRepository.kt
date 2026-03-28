@@ -3,7 +3,6 @@ package com.zerenyi.familyflow.repository
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.zerenyi.familyflow.model.Event
-import java.util.Calendar
 
 class EventRepository {
 
@@ -49,14 +48,13 @@ class EventRepository {
                                 startTime = doc.getString("startTime") ?: "",
                                 endTime = doc.getString("endTime") ?: "",
                                 requiredParticipants = doc.get("requiredParticipants") as? List<String> ?: emptyList(),
-                                optionalParticipants = doc.get("optionalParticipants") as? List<String> ?: emptyList()
+                                optionalParticipants = doc.get("optionalParticipants") as? List<String> ?: emptyList(),
+                                optionalResponses = doc.get("optionalResponses") as? Map<String, String> ?: emptyMap()
                             )
-                        }
-                            .filter { isUpcomingOrOngoingEvent(it) }
-                            .sortedWith(
-                                compareBy<Event> { dateToSortableNumber(it.date) }
-                                    .thenBy { timeToSortableNumber(it.startTime) }
-                            )
+                        }.sortedWith(
+                            compareBy<Event> { dateToSortableNumber(it.date) }
+                                .thenBy { timeToSortableNumber(it.startTime) }
+                        )
 
                         onResult(events)
                     }
@@ -93,14 +91,13 @@ class EventRepository {
                                 startTime = doc.getString("startTime") ?: "",
                                 endTime = doc.getString("endTime") ?: "",
                                 requiredParticipants = doc.get("requiredParticipants") as? List<String> ?: emptyList(),
-                                optionalParticipants = doc.get("optionalParticipants") as? List<String> ?: emptyList()
+                                optionalParticipants = doc.get("optionalParticipants") as? List<String> ?: emptyList(),
+                                optionalResponses = doc.get("optionalResponses") as? Map<String, String> ?: emptyMap()
                             )
-                        }
-                            .filter { isUpcomingOrOngoingEvent(it) }
-                            .sortedWith(
-                                compareBy<Event> { dateToSortableNumber(it.date) }
-                                    .thenBy { timeToSortableNumber(it.startTime) }
-                            )
+                        }.sortedWith(
+                            compareBy<Event> { dateToSortableNumber(it.date) }
+                                .thenBy { timeToSortableNumber(it.startTime) }
+                        )
 
                         onResult(events)
                     }
@@ -151,28 +148,34 @@ class EventRepository {
             }
     }
 
-    private fun isUpcomingOrOngoingEvent(event: Event): Boolean {
-        val eventDateNumber = dateToSortableNumber(event.date)
-        if (eventDateNumber == Int.MAX_VALUE) return false
+    fun setOptionalResponse(
+        familyId: String,
+        eventId: String,
+        profileId: String,
+        response: String?,
+        onSuccess: () -> Unit
+    ) {
+        val eventRef = db.collection("families")
+            .document(familyId)
+            .collection("events")
+            .document(eventId)
 
-        val now = Calendar.getInstance()
-        val todayNumber = now.get(Calendar.YEAR) * 10000 +
-                (now.get(Calendar.MONTH) + 1) * 100 +
-                now.get(Calendar.DAY_OF_MONTH)
+        eventRef.get().addOnSuccessListener { document ->
+            val currentResponses =
+                document.get("optionalResponses") as? Map<String, String> ?: emptyMap()
 
-        return when {
-            eventDateNumber > todayNumber -> true
-            eventDateNumber < todayNumber -> false
-            else -> {
-                val nowTimeNumber = now.get(Calendar.HOUR_OF_DAY) * 100 + now.get(Calendar.MINUTE)
-                val eventEndTimeNumber = timeToSortableNumber(event.endTime)
+            val updatedResponses = currentResponses.toMutableMap()
 
-                if (eventEndTimeNumber == Int.MAX_VALUE) {
-                    true
-                } else {
-                    eventEndTimeNumber >= nowTimeNumber
-                }
+            if (response == null) {
+                updatedResponses.remove(profileId)
+            } else {
+                updatedResponses[profileId] = response
             }
+
+            eventRef.update("optionalResponses", updatedResponses)
+                .addOnSuccessListener {
+                    onSuccess()
+                }
         }
     }
 

@@ -4,12 +4,14 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
+import android.widget.ListView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.zerenyi.familyflow.R
+import com.zerenyi.familyflow.model.Profile
 import com.zerenyi.familyflow.repository.EventRepository
 
 class EventDetailActivity : AppCompatActivity() {
@@ -27,9 +29,9 @@ class EventDetailActivity : AppCompatActivity() {
     private lateinit var tvLocation: TextView
     private lateinit var tvDescription: TextView
     private lateinit var tvRequiredParticipants: TextView
-    private lateinit var tvOptionalParticipants: TextView
     private lateinit var tvStatus: TextView
     private lateinit var tvCreatedBy: TextView
+    private lateinit var listOptionalParticipants: ListView
 
     private lateinit var btnDeleteEvent: Button
     private lateinit var btnEditEvent: Button
@@ -39,6 +41,9 @@ class EventDetailActivity : AppCompatActivity() {
     private var currentCreatedBy: String = ""
     private var currentRequiredParticipantIds: List<String> = emptyList()
     private var currentOptionalParticipantIds: List<String> = emptyList()
+    private var currentOptionalResponses: Map<String, String> = emptyMap()
+
+    private var myProfileId: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -53,9 +58,9 @@ class EventDetailActivity : AppCompatActivity() {
         tvLocation = findViewById(R.id.tvLocation)
         tvDescription = findViewById(R.id.tvDescription)
         tvRequiredParticipants = findViewById(R.id.tvRequiredParticipants)
-        tvOptionalParticipants = findViewById(R.id.tvOptionalParticipants)
         tvStatus = findViewById(R.id.tvStatus)
         tvCreatedBy = findViewById(R.id.tvCreatedBy)
+        listOptionalParticipants = findViewById(R.id.listOptionalParticipants)
 
         btnDeleteEvent = findViewById(R.id.btnDeleteEvent)
         btnEditEvent = findViewById(R.id.btnEditEvent)
@@ -80,12 +85,18 @@ class EventDetailActivity : AppCompatActivity() {
             intent.putExtra("familyId", familyId)
             intent.putExtra("title", tvTitle.text.toString())
             intent.putExtra("date", tvDate.text.toString())
-            intent.putExtra("location", tvLocation.text.toString())
+            intent.putExtra("location", normalizeDisplayedText(tvLocation.text.toString()))
             intent.putExtra("startTime", extractStartTime(tvTimeRange.text.toString()))
             intent.putExtra("endTime", extractEndTime(tvTimeRange.text.toString()))
             intent.putExtra("description", tvDescription.text.toString())
-            intent.putStringArrayListExtra("requiredParticipants", ArrayList(currentRequiredParticipantIds))
-            intent.putStringArrayListExtra("optionalParticipants", ArrayList(currentOptionalParticipantIds))
+            intent.putStringArrayListExtra(
+                "requiredParticipants",
+                ArrayList(currentRequiredParticipantIds)
+            )
+            intent.putStringArrayListExtra(
+                "optionalParticipants",
+                ArrayList(currentOptionalParticipantIds)
+            )
             startActivity(intent)
         }
 
@@ -103,12 +114,49 @@ class EventDetailActivity : AppCompatActivity() {
             }
         }
 
-        loadEventDetails()
+        loadMyProfileId {
+            loadEventDetails()
+        }
     }
 
     override fun onResume() {
         super.onResume()
-        loadEventDetails()
+        loadMyProfileId {
+            loadEventDetails()
+        }
+    }
+
+    private fun loadMyProfileId(onLoaded: () -> Unit) {
+        val userId = auth.currentUser?.uid ?: run {
+            myProfileId = null
+            onLoaded()
+            return
+        }
+
+        db.collection("users")
+            .document(userId)
+            .get()
+            .addOnSuccessListener { userDoc ->
+                val loadedFamilyId = userDoc.getString("familyId") ?: familyId
+
+                db.collection("families")
+                    .document(loadedFamilyId)
+                    .collection("profiles")
+                    .whereEqualTo("userId", userId)
+                    .get()
+                    .addOnSuccessListener { result ->
+                        myProfileId = if (result.isEmpty) null else result.documents.first().id
+                        onLoaded()
+                    }
+                    .addOnFailureListener {
+                        myProfileId = null
+                        onLoaded()
+                    }
+            }
+            .addOnFailureListener {
+                myProfileId = null
+                onLoaded()
+            }
     }
 
     private fun loadEventDetails() {
@@ -140,17 +188,19 @@ class EventDetailActivity : AppCompatActivity() {
                     document.get("requiredParticipants") as? List<String> ?: emptyList()
                 val optionalParticipantIds =
                     document.get("optionalParticipants") as? List<String> ?: emptyList()
+                val optionalResponses =
+                    document.get("optionalResponses") as? Map<String, String> ?: emptyMap()
                 val status = document.getString("status") ?: "pending"
                 val createdBy = document.getString("createdBy") ?: ""
 
                 currentCreatedBy = createdBy
                 currentRequiredParticipantIds = requiredParticipantIds
                 currentOptionalParticipantIds = optionalParticipantIds
+                currentOptionalResponses = optionalResponses
 
                 tvTitle.text = title
                 tvDate.text = date
-                tvLocation.text =
-                    if (location.isBlank()) "Nincs megadva" else location
+                tvLocation.text = if (location.isBlank()) "Nincs megadva" else location
                 tvTimeRange.text =
                     if (startTime.isBlank() && endTime.isBlank()) "Nincs megadva"
                     else "$startTime - $endTime"
@@ -158,7 +208,7 @@ class EventDetailActivity : AppCompatActivity() {
                 tvStatus.text = statusToHungarian(status)
 
                 loadCreatorName(createdBy)
-                loadParticipantNames(requiredParticipantIds, optionalParticipantIds)
+                loadParticipantDisplays(requiredParticipantIds, optionalParticipantIds, optionalResponses)
                 setupPermissions(status)
             }
             .addOnFailureListener {
@@ -166,9 +216,10 @@ class EventDetailActivity : AppCompatActivity() {
             }
     }
 
-    private fun loadParticipantNames(
+    private fun loadParticipantDisplays(
         requiredParticipantIds: List<String>,
-        optionalParticipantIds: List<String>
+        optionalParticipantIds: List<String>,
+        optionalResponses: Map<String, String>
     ) {
         db.collection("families")
             .document(familyId)
@@ -177,17 +228,26 @@ class EventDetailActivity : AppCompatActivity() {
             .addOnSuccessListener { result ->
 
                 val requiredNames = mutableListOf<String>()
-                val optionalNames = mutableListOf<String>()
+                val optionalProfiles = mutableListOf<Profile>()
 
                 for (doc in result) {
-                    val name = doc.getString("name") ?: continue
+                    val profile = Profile(
+                        id = doc.id,
+                        familyId = familyId,
+                        userId = doc.getString("userId"),
+                        type = doc.getString("type") ?: "",
+                        name = doc.getString("name") ?: "",
+                        breed = doc.getString("breed") ?: "",
+                        birthDate = doc.getString("birthDate") ?: "",
+                        note = doc.getString("note") ?: ""
+                    )
 
                     if (requiredParticipantIds.contains(doc.id)) {
-                        requiredNames.add(name)
+                        requiredNames.add(profile.name)
                     }
 
                     if (optionalParticipantIds.contains(doc.id)) {
-                        optionalNames.add(name)
+                        optionalProfiles.add(profile)
                     }
                 }
 
@@ -195,13 +255,28 @@ class EventDetailActivity : AppCompatActivity() {
                     if (requiredNames.isEmpty()) "Nincsenek kötelező résztvevők"
                     else requiredNames.joinToString(", ")
 
-                tvOptionalParticipants.text =
-                    if (optionalNames.isEmpty()) "Nincsenek opcionális résztvevők"
-                    else optionalNames.joinToString(", ")
+                val adapter = OptionalParticipantResponseAdapter(
+                    context = this,
+                    participants = optionalProfiles.sortedBy { it.name.lowercase() },
+                    myProfileId = myProfileId,
+                    responses = optionalResponses
+                ) { profileId, response ->
+                    repository.setOptionalResponse(familyId, eventId, profileId, response) {
+                        val message = when (response) {
+                            "accepted" -> "Részvétel visszajelezve"
+                            "declined" -> "Lemondás rögzítve"
+                            else -> "Visszajelzés törölve"
+                        }
+                        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+                        loadEventDetails()
+                    }
+                }
+
+                listOptionalParticipants.adapter = adapter
+                setListViewHeightBasedOnChildren(listOptionalParticipants)
             }
             .addOnFailureListener {
                 tvRequiredParticipants.text = "Nincsenek kötelező résztvevők"
-                tvOptionalParticipants.text = "Nincsenek opcionális résztvevők"
             }
     }
 
@@ -270,5 +345,28 @@ class EventDetailActivity : AppCompatActivity() {
 
     private fun extractEndTime(timeRange: String): String {
         return timeRange.split(" - ").getOrNull(1) ?: ""
+    }
+
+    private fun normalizeDisplayedText(text: String): String {
+        return if (text == "Nincs megadva") "" else text
+    }
+
+    private fun setListViewHeightBasedOnChildren(listView: ListView) {
+        val adapter = listView.adapter ?: return
+        var totalHeight = 0
+
+        for (i in 0 until adapter.count) {
+            val listItem = adapter.getView(i, null, listView)
+            listItem.measure(
+                View.MeasureSpec.makeMeasureSpec(listView.width, View.MeasureSpec.AT_MOST),
+                View.MeasureSpec.UNSPECIFIED
+            )
+            totalHeight += listItem.measuredHeight
+        }
+
+        val params = listView.layoutParams
+        params.height = totalHeight + (listView.dividerHeight * (adapter.count - 1))
+        listView.layoutParams = params
+        listView.requestLayout()
     }
 }
