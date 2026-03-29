@@ -80,4 +80,34 @@ class NotificationRepository {
                 onSuccess()
             }
     }
+
+    fun markAllAsRead(
+        userId: String,
+        onSuccess: () -> Unit = {}
+    ) {
+        db.collection("users")
+            .document(userId)
+            .collection("notifications")
+            .get()
+            .addOnSuccessListener { result ->
+                val unreadDocs = result.documents.filter {
+                    it.getBoolean("isRead") != true
+                }
+
+                if (unreadDocs.isEmpty()) {
+                    onSuccess()
+                    return@addOnSuccessListener
+                }
+
+                val batch = db.batch()
+
+                for (doc in unreadDocs) {
+                    batch.update(doc.reference, "isRead", true)
+                }
+
+                batch.commit().addOnSuccessListener {
+                    onSuccess()
+                }
+            }
+    }
 }

@@ -2,6 +2,7 @@ package com.zerenyi.familyflow.ui.family
 
 import android.content.Intent
 import android.os.Bundle
+import android.widget.Button
 import android.widget.ListView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -17,6 +18,7 @@ class NotificationsActivity : AppCompatActivity() {
     private val repository = NotificationRepository()
 
     private lateinit var listNotifications: ListView
+    private lateinit var btnMarkAllAsRead: Button
     private var currentNotifications = emptyList<Notification>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -24,6 +26,7 @@ class NotificationsActivity : AppCompatActivity() {
         setContentView(R.layout.activity_notifications)
 
         listNotifications = findViewById(R.id.listNotifications)
+        btnMarkAllAsRead = findViewById(R.id.btnMarkAllAsRead)
 
         val userId = auth.currentUser?.uid
         if (userId == null) {
@@ -36,6 +39,15 @@ class NotificationsActivity : AppCompatActivity() {
             currentNotifications = notifications
             val adapter = NotificationListAdapter(this, notifications)
             listNotifications.adapter = adapter
+
+            val hasUnread = notifications.any { !it.isRead }
+            btnMarkAllAsRead.isEnabled = hasUnread
+        }
+
+        btnMarkAllAsRead.setOnClickListener {
+            repository.markAllAsRead(userId) {
+                Toast.makeText(this, "Minden értesítés olvasott", Toast.LENGTH_SHORT).show()
+            }
         }
 
         listNotifications.setOnItemClickListener { _, _, position, _ ->

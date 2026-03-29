@@ -15,6 +15,13 @@
         android:layout_marginTop="24dp"
         android:layout_marginBottom="16dp" />
 
+    <Button
+        android:id="@+id/btnMarkAllAsRead"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Összes olvasottnak jelölése"
+        android:layout_marginBottom="16dp" />
+
     <ListView
         android:id="@+id/listNotifications"
         android:layout_width="match_parent"
