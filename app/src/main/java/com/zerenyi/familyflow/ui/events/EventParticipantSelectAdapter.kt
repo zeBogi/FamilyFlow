@@ -39,10 +39,18 @@ class EventParticipantSelectAdapter(
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val profile = profiles[position]
+        val canBeOptional = !profile.userId.isNullOrEmpty()
 
-        holder.tvName.text = buildDisplayName(profile)
+        holder.tvName.text = profile.name
 
         holder.radioGroupType.setOnCheckedChangeListener(null)
+
+        holder.rbOptional.isEnabled = canBeOptional
+        holder.rbOptional.alpha = if (canBeOptional) 1.0f else 0.4f
+
+        if (!canBeOptional && optionalProfiles.contains(profile.id)) {
+            optionalProfiles.remove(profile.id)
+        }
 
         when {
             requiredProfiles.contains(profile.id) -> holder.rbRequired.isChecked = true
@@ -56,16 +64,30 @@ class EventParticipantSelectAdapter(
 
             when (checkedId) {
                 R.id.rbRequired -> requiredProfiles.add(profile.id)
-                R.id.rbOptional -> optionalProfiles.add(profile.id)
+                R.id.rbOptional -> {
+                    if (canBeOptional) {
+                        optionalProfiles.add(profile.id)
+                    } else {
+                        holder.radioGroupType.clearCheck()
+                    }
+                }
             }
         }
     }
 
-    private fun buildDisplayName(profile: Profile): String {
-        return if (profile.type == "animal") {
-            "${profile.name} (Állat)"
+    private fun buildDisplayName(profile: Profile, canBeOptional: Boolean): String {
+        val typeText = when (profile.type) {
+            "animal" -> "Állat"
+            "child" -> if (profile.userId.isNullOrEmpty()) "Kisgyerek" else "Gyermek"
+            "parent" -> "Szülő"
+            "grandparent" -> "Nagyszülő"
+            else -> profile.type
+        }
+
+        return if (canBeOptional) {
+            "${profile.name} ($typeText)"
         } else {
-            profile.name
+            "${profile.name} ($typeText, csak kötelező)"
         }
     }
 
@@ -83,6 +105,13 @@ class EventParticipantSelectAdapter(
 
         requiredProfiles.addAll(requiredIds)
         optionalProfiles.addAll(optionalIds)
+
+        val disallowedOptionalIds = profiles
+            .filter { it.userId.isNullOrEmpty() }
+            .map { it.id }
+            .toSet()
+
+        optionalProfiles.removeAll(disallowedOptionalIds)
 
         notifyDataSetChanged()
     }

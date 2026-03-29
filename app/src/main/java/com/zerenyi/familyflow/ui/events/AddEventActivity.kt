@@ -3,7 +3,10 @@ package com.zerenyi.familyflow.ui.events
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.os.Bundle
-import android.widget.*
+import android.widget.Button
+import android.widget.EditText
+import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -24,6 +27,7 @@ class AddEventActivity : AppCompatActivity() {
 
     private lateinit var recyclerParticipants: RecyclerView
     private lateinit var participantAdapter: EventParticipantSelectAdapter
+    private lateinit var btnSaveEvent: Button
 
     private var selectedDate: String = ""
     private var selectedStartTime: String = ""
@@ -34,6 +38,8 @@ class AddEventActivity : AppCompatActivity() {
     private var existingRequiredParticipants: ArrayList<String> = arrayListOf()
     private var existingOptionalParticipants: ArrayList<String> = arrayListOf()
 
+    private var isSaving = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_add_event)
@@ -41,7 +47,7 @@ class AddEventActivity : AppCompatActivity() {
         val titleInput = findViewById<EditText>(R.id.etTitle)
         val descriptionInput = findViewById<EditText>(R.id.etDescription)
         val locationInput = findViewById<EditText>(R.id.etLocation)
-        val saveButton = findViewById<Button>(R.id.btnSaveEvent)
+        btnSaveEvent = findViewById(R.id.btnSaveEvent)
 
         val btnDate = findViewById<Button>(R.id.btnPickDate)
         val tvDate = findViewById<TextView>(R.id.tvSelectedDate)
@@ -55,7 +61,6 @@ class AddEventActivity : AppCompatActivity() {
         recyclerParticipants = findViewById(R.id.recyclerParticipants)
         recyclerParticipants.layoutManager = LinearLayoutManager(this)
 
-        // 🔹 Intent adatok
         eventId = intent.getStringExtra("eventId")
         familyId = intent.getStringExtra("familyId") ?: ""
 
@@ -72,7 +77,6 @@ class AddEventActivity : AppCompatActivity() {
         val existingStartTime = intent.getStringExtra("startTime") ?: ""
         val existingEndTime = intent.getStringExtra("endTime") ?: ""
 
-        // 🔹 Ha szerkesztés
         if (eventId != null) {
             titleInput.setText(existingTitle)
             descriptionInput.setText(existingDescription)
@@ -83,11 +87,12 @@ class AddEventActivity : AppCompatActivity() {
             selectedEndTime = existingEndTime
 
             tvDate.text = if (existingDate.isNotEmpty()) existingDate else "Nincs kiválasztva"
-            tvStartTime.text = if (existingStartTime.isNotEmpty()) existingStartTime else "Nincs kiválasztva"
-            tvEndTime.text = if (existingEndTime.isNotEmpty()) existingEndTime else "Nincs kiválasztva"
+            tvStartTime.text =
+                if (existingStartTime.isNotEmpty()) existingStartTime else "Nincs kiválasztva"
+            tvEndTime.text =
+                if (existingEndTime.isNotEmpty()) existingEndTime else "Nincs kiválasztva"
         }
 
-        // 🔹 Profilok betöltése
         if (familyId.isNotEmpty()) {
             loadProfiles()
         } else {
@@ -96,7 +101,6 @@ class AddEventActivity : AppCompatActivity() {
             }
         }
 
-        // 📅 DÁTUM
         btnDate.setOnClickListener {
             val calendar = Calendar.getInstance()
 
@@ -112,7 +116,6 @@ class AddEventActivity : AppCompatActivity() {
             ).show()
         }
 
-        // ⏰ KEZDÉS
         btnStartTime.setOnClickListener {
             pickTime { selected ->
                 selectedStartTime = selected
@@ -120,14 +123,17 @@ class AddEventActivity : AppCompatActivity() {
             }
         }
 
-        // ⏰ BEFEJEZÉS (validációval)
         btnEndTime.setOnClickListener {
             pickTime { selected ->
                 val start = timeToMinutes(selectedStartTime)
                 val end = timeToMinutes(selected)
 
                 if (start != -1 && end <= start) {
-                    Toast.makeText(this, "A befejezési idő nem lehet korábbi!", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(
+                        this,
+                        "A befejezési idő nem lehet korábbi!",
+                        Toast.LENGTH_SHORT
+                    ).show()
                 } else {
                     selectedEndTime = selected
                     tvEndTime.text = selectedEndTime
@@ -135,8 +141,8 @@ class AddEventActivity : AppCompatActivity() {
             }
         }
 
-        // 💾 MENTÉS
-        saveButton.setOnClickListener {
+        btnSaveEvent.setOnClickListener {
+            if (isSaving) return@setOnClickListener
 
             val title = titleInput.text.toString().trim()
             val description = descriptionInput.text.toString().trim()
@@ -150,7 +156,6 @@ class AddEventActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
-            // 🔴 IDŐ VALIDÁCIÓ
             val start = timeToMinutes(selectedStartTime)
             val end = timeToMinutes(selectedEndTime)
 
@@ -160,7 +165,11 @@ class AddEventActivity : AppCompatActivity() {
             }
 
             if (end <= start) {
-                Toast.makeText(this, "A befejezési idő későbbi kell legyen!", Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    this,
+                    "A befejezési idő későbbi kell legyen!",
+                    Toast.LENGTH_SHORT
+                ).show()
                 return@setOnClickListener
             }
 
@@ -174,45 +183,76 @@ class AddEventActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
+            isSaving = true
+            btnSaveEvent.isEnabled = false
+
             val requiredProfiles = participantAdapter.getRequiredProfiles()
             val optionalProfiles = participantAdapter.getOptionalProfiles()
 
-            db.collection("users")
-                .document(userId)
-                .get()
-                .addOnSuccessListener { userDoc ->
+            profileRepository.getProfiles(familyId) { profiles ->
 
-                    val role = userDoc.getString("role") ?: "child"
+                val invalidOptionalProfiles = profiles.filter {
+                    optionalProfiles.contains(it.id) && it.userId.isNullOrEmpty()
+                }
 
-                    val status = if (role == "parent") "approved" else "pending"
+                if (invalidOptionalProfiles.isNotEmpty()) {
+                    isSaving = false
+                    btnSaveEvent.isEnabled = true
 
-                    val event = Event(
-                        id = eventId ?: "",
-                        familyId = familyId,
-                        createdBy = userId,
-                        status = status,
-                        title = title,
-                        description = description,
-                        date = selectedDate,
-                        location = location,
-                        startTime = selectedStartTime,
-                        endTime = selectedEndTime,
-                        requiredParticipants = requiredProfiles,
-                        optionalParticipants = optionalProfiles
-                    )
+                    Toast.makeText(
+                        this,
+                        "A kisgyerekek és állatok csak kötelező résztvevők lehetnek.",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    return@getProfiles
+                }
 
-                    if (eventId == null) {
-                        repository.addEvent(event) {
-                            Toast.makeText(this, "Esemény mentve", Toast.LENGTH_SHORT).show()
-                            finish()
-                        }
-                    } else {
-                        repository.updateEvent(event) {
-                            Toast.makeText(this, "Esemény frissítve", Toast.LENGTH_SHORT).show()
-                            finish()
+                db.collection("users")
+                    .document(userId)
+                    .get()
+                    .addOnSuccessListener { userDoc ->
+
+                        val role = userDoc.getString("role") ?: "child"
+                        val status = if (role == "parent") "approved" else "pending"
+
+                        val event = Event(
+                            id = eventId ?: "",
+                            familyId = familyId,
+                            createdBy = userId,
+                            status = status,
+                            title = title,
+                            description = description,
+                            date = selectedDate,
+                            location = location,
+                            startTime = selectedStartTime,
+                            endTime = selectedEndTime,
+                            requiredParticipants = requiredProfiles,
+                            optionalParticipants = optionalProfiles,
+                            optionalResponses = emptyMap()
+                        )
+
+                        if (eventId == null) {
+                            repository.addEvent(event) {
+                                Toast.makeText(this, "Esemény mentve", Toast.LENGTH_SHORT).show()
+                                finish()
+                            }
+                        } else {
+                            repository.updateEvent(event) {
+                                Toast.makeText(this, "Esemény frissítve", Toast.LENGTH_SHORT).show()
+                                finish()
+                            }
                         }
                     }
-                }
+                    .addOnFailureListener {
+                        isSaving = false
+                        btnSaveEvent.isEnabled = true
+                        Toast.makeText(
+                            this,
+                            "Hiba történt a mentés közben.",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+            }
         }
     }
 
