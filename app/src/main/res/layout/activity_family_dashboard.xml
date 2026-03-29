@@ -73,6 +73,13 @@
             android:layout_marginTop="16dp"
             android:text="Naptár" />
 
+        <Button
+            android:id="@+id/btnNotifications"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Értesítések" />
+
         <View
             android:layout_width="match_parent"
             android:layout_height="40dp" />

@@ -9,13 +9,13 @@ class EventRepository {
     private val db = FirebaseFirestore.getInstance()
     private val auth = FirebaseAuth.getInstance()
 
-    fun addEvent(event: Event, onSuccess: () -> Unit) {
+    fun addEvent(event: Event, onSuccess: (String) -> Unit) {
         db.collection("families")
             .document(event.familyId)
             .collection("events")
             .add(event)
-            .addOnSuccessListener {
-                onSuccess()
+            .addOnSuccessListener { documentReference ->
+                onSuccess(documentReference.id)
             }
     }
 

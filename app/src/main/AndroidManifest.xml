@@ -39,6 +39,9 @@
             android:name=".ui.family.JoinFamilyActivity"
             android:exported="false" />
         <activity
+            android:name=".ui.family.NotificationsActivity"
+            android:exported="false" />
+        <activity
             android:name=".ui.events.AddEventActivity"
             android:exported="false" />
         <activity

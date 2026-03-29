@@ -14,7 +14,9 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.zerenyi.familyflow.R
 import com.zerenyi.familyflow.model.Event
+import com.zerenyi.familyflow.model.Notification
 import com.zerenyi.familyflow.repository.EventRepository
+import com.zerenyi.familyflow.repository.NotificationRepository
 import com.zerenyi.familyflow.repository.ProfileRepository
 import java.util.Calendar
 
@@ -24,6 +26,7 @@ class AddEventActivity : AppCompatActivity() {
     private val db = FirebaseFirestore.getInstance()
     private val repository = EventRepository()
     private val profileRepository = ProfileRepository()
+    private val notificationRepository = NotificationRepository()
 
     private lateinit var recyclerParticipants: RecyclerView
     private lateinit var participantAdapter: EventParticipantSelectAdapter
@@ -232,7 +235,13 @@ class AddEventActivity : AppCompatActivity() {
                         )
 
                         if (eventId == null) {
-                            repository.addEvent(event) {
+                            repository.addEvent(event) { newEventId ->
+                                createNewEventNotifications(
+                                    creatorUserId = userId,
+                                    familyId = familyId,
+                                    title = title,
+                                    eventId = newEventId
+                                )
                                 Toast.makeText(this, "Esemény mentve", Toast.LENGTH_SHORT).show()
                                 finish()
                             }
@@ -254,6 +263,35 @@ class AddEventActivity : AppCompatActivity() {
                     }
             }
         }
+    }
+
+    private fun createNewEventNotifications(
+        creatorUserId: String,
+        familyId: String,
+        title: String,
+        eventId: String
+    ) {
+        db.collection("users")
+            .whereEqualTo("familyId", familyId)
+            .get()
+            .addOnSuccessListener { result ->
+                for (doc in result.documents) {
+                    val targetUserId = doc.id
+
+                    if (targetUserId == creatorUserId) continue
+
+                    val notification = Notification(
+                        title = "Új esemény",
+                        message = "Új esemény jött létre: $title",
+                        type = "new_event",
+                        eventId = eventId,
+                        familyId = familyId,
+                        createdAt = System.currentTimeMillis()
+                    )
+
+                    notificationRepository.createNotificationForUser(targetUserId, notification)
+                }
+            }
     }
 
     private fun pickTime(onSelected: (String) -> Unit) {

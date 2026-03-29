@@ -1,0 +1,54 @@
+package com.zerenyi.familyflow.ui.family
+
+import android.content.Intent
+import android.os.Bundle
+import android.widget.ListView
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import com.google.firebase.auth.FirebaseAuth
+import com.zerenyi.familyflow.R
+import com.zerenyi.familyflow.model.Notification
+import com.zerenyi.familyflow.repository.NotificationRepository
+import com.zerenyi.familyflow.ui.events.EventDetailActivity
+
+class NotificationsActivity : AppCompatActivity() {
+
+    private val auth = FirebaseAuth.getInstance()
+    private val repository = NotificationRepository()
+
+    private lateinit var listNotifications: ListView
+    private var currentNotifications = emptyList<Notification>()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_notifications)
+
+        listNotifications = findViewById(R.id.listNotifications)
+
+        val userId = auth.currentUser?.uid
+        if (userId == null) {
+            Toast.makeText(this, "Nincs bejelentkezett felhasználó", Toast.LENGTH_SHORT).show()
+            finish()
+            return
+        }
+
+        repository.observeNotifications(userId) { notifications ->
+            currentNotifications = notifications
+            val adapter = NotificationListAdapter(this, notifications)
+            listNotifications.adapter = adapter
+        }
+
+        listNotifications.setOnItemClickListener { _, _, position, _ ->
+            val notification = currentNotifications.getOrNull(position) ?: return@setOnItemClickListener
+
+            repository.markAsRead(userId, notification.id) {
+                if (notification.eventId.isNotEmpty() && notification.familyId.isNotEmpty()) {
+                    val intent = Intent(this, EventDetailActivity::class.java)
+                    intent.putExtra("eventId", notification.eventId)
+                    intent.putExtra("familyId", notification.familyId)
+                    startActivity(intent)
+                }
+            }
+        }
+    }
+}
