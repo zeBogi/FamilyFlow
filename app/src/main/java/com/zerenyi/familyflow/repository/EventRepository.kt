@@ -3,6 +3,7 @@ package com.zerenyi.familyflow.repository
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.zerenyi.familyflow.model.Event
+import java.util.Calendar
 
 class EventRepository {
 
@@ -51,10 +52,12 @@ class EventRepository {
                                 optionalParticipants = doc.get("optionalParticipants") as? List<String> ?: emptyList(),
                                 optionalResponses = doc.get("optionalResponses") as? Map<String, String> ?: emptyMap()
                             )
-                        }.sortedWith(
-                            compareBy<Event> { dateToSortableNumber(it.date) }
-                                .thenBy { timeToSortableNumber(it.startTime) }
-                        )
+                        }
+                            .filter { isUpcomingOrOngoingEvent(it) }
+                            .sortedWith(
+                                compareBy<Event> { dateToSortableNumber(it.date) }
+                                    .thenBy { timeToSortableNumber(it.startTime) }
+                            )
 
                         onResult(events)
                     }
@@ -94,10 +97,12 @@ class EventRepository {
                                 optionalParticipants = doc.get("optionalParticipants") as? List<String> ?: emptyList(),
                                 optionalResponses = doc.get("optionalResponses") as? Map<String, String> ?: emptyMap()
                             )
-                        }.sortedWith(
-                            compareBy<Event> { dateToSortableNumber(it.date) }
-                                .thenBy { timeToSortableNumber(it.startTime) }
-                        )
+                        }
+                            .filter { isUpcomingOrOngoingEvent(it) }
+                            .sortedWith(
+                                compareBy<Event> { dateToSortableNumber(it.date) }
+                                    .thenBy { timeToSortableNumber(it.startTime) }
+                            )
 
                         onResult(events)
                     }
@@ -176,6 +181,31 @@ class EventRepository {
                 .addOnSuccessListener {
                     onSuccess()
                 }
+        }
+    }
+
+    private fun isUpcomingOrOngoingEvent(event: Event): Boolean {
+        val eventDateNumber = dateToSortableNumber(event.date)
+        if (eventDateNumber == Int.MAX_VALUE) return false
+
+        val now = Calendar.getInstance()
+        val todayNumber = now.get(Calendar.YEAR) * 10000 +
+                (now.get(Calendar.MONTH) + 1) * 100 +
+                now.get(Calendar.DAY_OF_MONTH)
+
+        return when {
+            eventDateNumber > todayNumber -> true
+            eventDateNumber < todayNumber -> false
+            else -> {
+                val nowTimeNumber = now.get(Calendar.HOUR_OF_DAY) * 100 + now.get(Calendar.MINUTE)
+                val eventEndTimeNumber = timeToSortableNumber(event.endTime)
+
+                if (eventEndTimeNumber == Int.MAX_VALUE) {
+                    true
+                } else {
+                    eventEndTimeNumber >= nowTimeNumber
+                }
+            }
         }
     }
 
