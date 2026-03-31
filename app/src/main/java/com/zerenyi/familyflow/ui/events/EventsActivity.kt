@@ -2,6 +2,8 @@ package com.zerenyi.familyflow.ui.events
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
+import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.ListView
 import android.widget.Spinner
@@ -25,6 +27,7 @@ class EventsActivity : AppCompatActivity() {
 
     private var allEvents: List<Event> = emptyList()
     private var myProfileId: String? = null
+    private var myRole: String = ""
     private var currentDisplayedEvents: List<Event> = emptyList()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -40,8 +43,7 @@ class EventsActivity : AppCompatActivity() {
             startActivity(intent)
         }
 
-        setupFilterSpinner()
-        loadMyProfileId()
+        loadCurrentUserData()
 
         viewModel = ViewModelProvider(this)[EventsViewModel::class.java]
 
@@ -62,8 +64,14 @@ class EventsActivity : AppCompatActivity() {
             intent.putExtra("startTime", event.startTime)
             intent.putExtra("endTime", event.endTime)
             intent.putExtra("description", event.description)
-            intent.putStringArrayListExtra("requiredParticipants", ArrayList(event.requiredParticipants))
-            intent.putStringArrayListExtra("optionalParticipants", ArrayList(event.optionalParticipants))
+            intent.putStringArrayListExtra(
+                "requiredParticipants",
+                ArrayList(event.requiredParticipants)
+            )
+            intent.putStringArrayListExtra(
+                "optionalParticipants",
+                ArrayList(event.optionalParticipants)
+            )
             intent.putExtra("status", event.status)
             intent.putExtra("createdBy", event.createdBy)
             startActivity(intent)
@@ -74,36 +82,10 @@ class EventsActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        loadMyProfileId()
+        loadCurrentUserData()
     }
 
-    private fun setupFilterSpinner() {
-        val filterOptions = listOf("Összes esemény", "Csak rám vonatkozó")
-        val adapter = ArrayAdapter(
-            this,
-            android.R.layout.simple_spinner_item,
-            filterOptions
-        )
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        spinnerEventFilter.adapter = adapter
-
-        spinnerEventFilter.onItemSelectedListener =
-            object : android.widget.AdapterView.OnItemSelectedListener {
-                override fun onItemSelected(
-                    parent: android.widget.AdapterView<*>?,
-                    view: android.view.View?,
-                    position: Int,
-                    id: Long
-                ) {
-                    applyFilter()
-                }
-
-                override fun onNothingSelected(parent: android.widget.AdapterView<*>?) {
-                }
-            }
-    }
-
-    private fun loadMyProfileId() {
+    private fun loadCurrentUserData() {
         val userId = auth.currentUser?.uid ?: return
 
         db.collection("users")
@@ -111,6 +93,9 @@ class EventsActivity : AppCompatActivity() {
             .get()
             .addOnSuccessListener { userDoc ->
                 val familyId = userDoc.getString("familyId") ?: return@addOnSuccessListener
+                myRole = userDoc.getString("role") ?: ""
+
+                setupFilterSpinner()
 
                 db.collection("families")
                     .document(familyId)
@@ -127,17 +112,61 @@ class EventsActivity : AppCompatActivity() {
                     }
             }
             .addOnFailureListener {
+                myRole = ""
                 myProfileId = null
+                setupFilterSpinner()
                 applyFilter()
+            }
+    }
+
+    private fun setupFilterSpinner() {
+        val filterOptions = mutableListOf(
+            "Összes esemény",
+            "Csak rám vonatkozó"
+        )
+
+        if (myRole == "parent") {
+            filterOptions.add("Jóváhagyásra vár")
+        }
+
+        filterOptions.add("Visszajelzésre vár")
+
+        val currentSelection = spinnerEventFilter.selectedItem?.toString()
+
+        val adapter = ArrayAdapter(
+            this,
+            android.R.layout.simple_spinner_item,
+            filterOptions
+        )
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        spinnerEventFilter.adapter = adapter
+
+        if (currentSelection != null && filterOptions.contains(currentSelection)) {
+            spinnerEventFilter.setSelection(filterOptions.indexOf(currentSelection))
+        }
+
+        spinnerEventFilter.onItemSelectedListener =
+            object : AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(
+                    parent: AdapterView<*>?,
+                    view: View?,
+                    position: Int,
+                    id: Long
+                ) {
+                    applyFilter()
+                }
+
+                override fun onNothingSelected(parent: AdapterView<*>?) {
+                }
             }
     }
 
     private fun applyFilter() {
         val selectedFilter = spinnerEventFilter.selectedItem?.toString() ?: "Összes esemény"
+        val profileId = myProfileId
 
         currentDisplayedEvents = when (selectedFilter) {
             "Csak rám vonatkozó" -> {
-                val profileId = myProfileId
                 if (profileId == null) {
                     emptyList()
                 } else {
@@ -148,10 +177,28 @@ class EventsActivity : AppCompatActivity() {
                 }
             }
 
+            "Jóváhagyásra vár" -> {
+                allEvents.filter { event ->
+                    event.status == "pending"
+                }
+            }
+
+            "Visszajelzésre vár" -> {
+                if (profileId == null) {
+                    emptyList()
+                } else {
+                    allEvents.filter { event ->
+                        event.optionalParticipants.contains(profileId) &&
+                                !event.optionalResponses.containsKey(profileId)
+                    }
+                }
+            }
+
             else -> allEvents
         }
 
-        val showParticipationType = selectedFilter == "Csak rám vonatkozó"
+        val showParticipationType =
+            selectedFilter == "Csak rám vonatkozó" || selectedFilter == "Visszajelzésre vár"
 
         val adapter = EventsListAdapter(
             this,

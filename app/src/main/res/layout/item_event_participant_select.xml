@@ -3,11 +3,11 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:minHeight="56dp"
+    android:minHeight="64dp"
     android:orientation="horizontal"
     android:gravity="center_vertical"
-    android:paddingVertical="8dp"
-    android:paddingHorizontal="12dp">
+    android:paddingHorizontal="12dp"
+    android:paddingVertical="10dp">
 
     <TextView
         android:id="@+id/tvName"
@@ -18,24 +18,13 @@
         android:textSize="16sp"
         android:textStyle="bold" />
 
-    <RadioGroup
-        android:id="@+id/radioGroupType"
+    <TextView
+        android:id="@+id/tvStatus"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:orientation="horizontal">
-
-        <RadioButton
-            android:id="@+id/rbRequired"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Kötelező" />
-
-        <RadioButton
-            android:id="@+id/rbOptional"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:text="Opcionális" />
-    </RadioGroup>
+        android:text="Nem résztvevő"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:textColor="#757575" />
 
 </LinearLayout>

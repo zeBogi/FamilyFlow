@@ -1,10 +1,10 @@
 package com.zerenyi.familyflow.ui.events
 
+import android.app.AlertDialog
+import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.RadioButton
-import android.widget.RadioGroup
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.zerenyi.familyflow.R
@@ -24,9 +24,7 @@ class EventParticipantSelectAdapter(
 
     inner class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val tvName: TextView = view.findViewById(R.id.tvName)
-        val radioGroupType: RadioGroup = view.findViewById(R.id.radioGroupType)
-        val rbRequired: RadioButton = view.findViewById(R.id.rbRequired)
-        val rbOptional: RadioButton = view.findViewById(R.id.rbOptional)
+        val tvStatus: TextView = view.findViewById(R.id.tvStatus)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
@@ -43,52 +41,60 @@ class EventParticipantSelectAdapter(
 
         holder.tvName.text = profile.name
 
-        holder.radioGroupType.setOnCheckedChangeListener(null)
-
-        holder.rbOptional.isEnabled = canBeOptional
-        holder.rbOptional.alpha = if (canBeOptional) 1.0f else 0.4f
-
-        if (!canBeOptional && optionalProfiles.contains(profile.id)) {
-            optionalProfiles.remove(profile.id)
+        val statusText = when {
+            requiredProfiles.contains(profile.id) -> "Kötelező"
+            optionalProfiles.contains(profile.id) -> "Opcionális"
+            else -> "Nem résztvevő"
         }
 
-        when {
-            requiredProfiles.contains(profile.id) -> holder.rbRequired.isChecked = true
-            optionalProfiles.contains(profile.id) -> holder.rbOptional.isChecked = true
-            else -> holder.radioGroupType.clearCheck()
+        holder.tvStatus.text = statusText
+
+        when (statusText) {
+            "Kötelező" -> holder.tvStatus.setTextColor(Color.parseColor("#C62828"))
+            "Opcionális" -> holder.tvStatus.setTextColor(Color.parseColor("#1565C0"))
+            else -> holder.tvStatus.setTextColor(Color.parseColor("#757575"))
         }
 
-        holder.radioGroupType.setOnCheckedChangeListener { _, checkedId ->
-            requiredProfiles.remove(profile.id)
-            optionalProfiles.remove(profile.id)
-
-            when (checkedId) {
-                R.id.rbRequired -> requiredProfiles.add(profile.id)
-                R.id.rbOptional -> {
-                    if (canBeOptional) {
-                        optionalProfiles.add(profile.id)
-                    } else {
-                        holder.radioGroupType.clearCheck()
-                    }
-                }
-            }
+        holder.itemView.setOnClickListener {
+            showSelectionDialog(holder.itemView, profile, canBeOptional)
         }
     }
 
-    private fun buildDisplayName(profile: Profile, canBeOptional: Boolean): String {
-        val typeText = when (profile.type) {
-            "animal" -> "Állat"
-            "child" -> if (profile.userId.isNullOrEmpty()) "Kisgyerek" else "Gyermek"
-            "parent" -> "Szülő"
-            "grandparent" -> "Nagyszülő"
-            else -> profile.type
+    private fun showSelectionDialog(view: View, profile: Profile, canBeOptional: Boolean) {
+        val context = view.context
+
+        val options = if (canBeOptional) {
+            arrayOf("Nem résztvevő", "Kötelező", "Opcionális")
+        } else {
+            arrayOf("Nem résztvevő", "Kötelező")
         }
 
-        return if (canBeOptional) {
-            "${profile.name} ($typeText)"
-        } else {
-            "${profile.name} ($typeText, csak kötelező)"
+        val checkedItem = when {
+            requiredProfiles.contains(profile.id) -> 1
+            optionalProfiles.contains(profile.id) && canBeOptional -> 2
+            else -> 0
         }
+
+        AlertDialog.Builder(context)
+            .setTitle(profile.name)
+            .setSingleChoiceItems(options, checkedItem) { dialog, which ->
+                requiredProfiles.remove(profile.id)
+                optionalProfiles.remove(profile.id)
+
+                when (options[which]) {
+                    "Kötelező" -> requiredProfiles.add(profile.id)
+                    "Opcionális" -> {
+                        if (canBeOptional) {
+                            optionalProfiles.add(profile.id)
+                        }
+                    }
+                }
+
+                notifyDataSetChanged()
+                dialog.dismiss()
+            }
+            .setNegativeButton("Mégse", null)
+            .show()
     }
 
     fun getRequiredProfiles(): List<String> {

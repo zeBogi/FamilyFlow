@@ -9,7 +9,6 @@
     android:paddingVertical="12dp"
     android:paddingHorizontal="12dp">
 
-    <!-- CÍM -->
     <TextView
         android:id="@+id/tvEventTitle"
         android:layout_width="match_parent"
@@ -18,13 +17,28 @@
         android:textSize="20sp"
         android:textStyle="bold" />
 
-    <!-- STÁTUSZ + (KÖTELEZŐ ha kell) -->
-    <TextView
-        android:id="@+id/tvEventStatus"
-        android:layout_width="match_parent"
+    <LinearLayout
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:text="Jóváhagyott"
-        android:textSize="14sp" />
+        android:orientation="horizontal"
+        android:layout_marginTop="4dp">
+
+        <TextView
+            android:id="@+id/tvEventStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Jóváhagyott"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/tvParticipationType"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:text=""
+            android:textSize="14sp"
+            android:textColor="#C62828"
+            android:visibility="gone" />
+    </LinearLayout>
 
 </LinearLayout>
