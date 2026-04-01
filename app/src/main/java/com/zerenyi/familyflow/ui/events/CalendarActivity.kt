@@ -2,6 +2,8 @@ package com.zerenyi.familyflow.ui.events
 
 import android.content.Intent
 import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.View
 import android.widget.ArrayAdapter
@@ -23,6 +25,8 @@ import com.zerenyi.familyflow.model.Event
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
+import kotlin.math.max
+import kotlin.math.min
 
 class CalendarActivity : AppCompatActivity() {
 
@@ -256,7 +260,6 @@ class CalendarActivity : AppCompatActivity() {
 
                         if (isWeekView) {
                             renderWeek()
-                            buildEmptyDayTimeline()
                         } else {
                             updateMonthTitle()
                             calendarView.setDate(currentMonthCalendar)
@@ -330,7 +333,7 @@ class CalendarActivity : AppCompatActivity() {
             layoutTimelineHours.addView(hourLabel)
         }
 
-        for (i in 0 until totalHours) {
+        for (i in 0 until totalHours + 1) {
             val line = View(this).apply {
                 layoutParams = FrameLayout.LayoutParams(
                     FrameLayout.LayoutParams.MATCH_PARENT,
@@ -338,7 +341,7 @@ class CalendarActivity : AppCompatActivity() {
                 ).apply {
                     topMargin = i * hourHeightPx
                 }
-                alpha = 0.15f
+                alpha = 0.12f
                 setBackgroundColor(Color.GRAY)
             }
 
@@ -348,13 +351,14 @@ class CalendarActivity : AppCompatActivity() {
 
     private fun showEventsForDate(date: String) {
         val events = allEvents
-            .filter { it.date == date }
+            .filter { it.date == date && it.status != "rejected" }
             .sortedBy { timeToSortableNumber(it.startTime) }
 
         eventsForSelectedDate = events
 
         if (isWeekView) {
             buildEmptyDayTimeline()
+            renderEventsOnTimeline(events)
         } else {
             if (events.isEmpty()) {
                 val adapter = ArrayAdapter(
@@ -368,6 +372,124 @@ class CalendarActivity : AppCompatActivity() {
                 listView.adapter = adapter
             }
         }
+    }
+
+    private fun renderEventsOnTimeline(events: List<Event>) {
+        val hourHeightPx = dpToPx(hourHeightDp).toFloat()
+        val minuteHeightPx = hourHeightPx / 60f
+        val gridHeight = (endHour - startHour) * hourHeightPx
+
+        for (event in events) {
+            val startMinutes = parseTimeToMinutes(event.startTime) ?: continue
+            val endMinutes = parseTimeToMinutes(event.endTime) ?: (startMinutes + 60)
+
+            val dayStartMinutes = startHour * 60
+            val dayEndMinutes = endHour * 60
+
+            if (endMinutes <= dayStartMinutes || startMinutes >= dayEndMinutes) {
+                continue
+            }
+
+            val clampedStart = max(startMinutes, dayStartMinutes)
+            val clampedEnd = min(endMinutes, dayEndMinutes)
+
+            val topPx = ((clampedStart - dayStartMinutes) * minuteHeightPx).toInt()
+            val heightPx = max(dpToPx(72), ((clampedEnd - clampedStart) * minuteHeightPx).toInt())
+
+            val eventView = createTimelineEventView(event)
+
+            val params = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                heightPx
+            ).apply {
+                topMargin = topPx
+                leftMargin = dpToPx(8)
+                rightMargin = dpToPx(8)
+            }
+
+            eventView.layoutParams = params
+            layoutTimelineGrid.addView(eventView)
+        }
+
+        scrollDayTimeline.post {
+            val selectedMinutes = parseTimeToMinutes(events.firstOrNull()?.startTime ?: "${startHour}:00")
+                ?: (startHour * 60)
+            val dayStartMinutes = startHour * 60
+            val targetY = (((selectedMinutes - dayStartMinutes) * minuteHeightPx).toInt() - dpToPx(40))
+                .coerceAtLeast(0)
+            scrollDayTimeline.smoothScrollTo(0, targetY)
+        }
+    }
+
+    private fun createTimelineEventView(event: Event): LinearLayout {
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dpToPx(10), dpToPx(8), dpToPx(10), dpToPx(8))
+            elevation = dpToPx(2).toFloat()
+
+            background = GradientDrawable().apply {
+                cornerRadius = dpToPx(10).toFloat()
+
+                when (event.status) {
+                    "pending" -> setColor(Color.parseColor("#FFF3E0"))
+                    else -> setColor(Color.parseColor("#FFFFFF"))
+                }
+
+                setStroke(dpToPx(1), Color.parseColor("#D6D6D6"))
+            }
+        }
+
+        val titleView = TextView(this).apply {
+            text = event.title.ifBlank { "Névtelen esemény" }
+            textSize = 16f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.parseColor("#333333"))
+        }
+
+        val timeView = TextView(this).apply {
+            text = "${event.startTime} - ${event.endTime}"
+            textSize = 14f
+            setTextColor(Color.parseColor("#444444"))
+            setPadding(0, dpToPx(4), 0, 0)
+        }
+
+        val statusView = TextView(this).apply {
+            text = when (event.status) {
+                "pending" -> "Jóváhagyásra vár"
+                else -> "Jóváhagyott"
+            }
+            textSize = 13f
+            setTextColor(
+                when (event.status) {
+                    "pending" -> Color.parseColor("#D97706")
+                    else -> Color.parseColor("#555555")
+                }
+            )
+            setPadding(0, dpToPx(4), 0, 0)
+        }
+
+        val locationView = TextView(this).apply {
+            if (event.location.isNotBlank()) {
+                text = "Helyszín: ${event.location}"
+                visibility = View.VISIBLE
+                textSize = 13f
+                setTextColor(Color.parseColor("#555555"))
+                setPadding(0, dpToPx(4), 0, 0)
+            } else {
+                visibility = View.GONE
+            }
+        }
+
+        container.addView(titleView)
+        container.addView(timeView)
+        container.addView(statusView)
+        container.addView(locationView)
+
+        container.setOnClickListener {
+            openEventDetail(event)
+        }
+
+        return container
     }
 
     private fun openEventDetail(event: Event) {
@@ -497,6 +619,16 @@ class CalendarActivity : AppCompatActivity() {
         val minute = parts[1].toIntOrNull() ?: return Int.MAX_VALUE
 
         return hour * 100 + minute
+    }
+
+    private fun parseTimeToMinutes(time: String): Int? {
+        val parts = time.split(":")
+        if (parts.size != 2) return null
+
+        val hour = parts[0].toIntOrNull() ?: return null
+        val minute = parts[1].toIntOrNull() ?: return null
+
+        return hour * 60 + minute
     }
 
     private fun dpToPx(dp: Int): Int {
