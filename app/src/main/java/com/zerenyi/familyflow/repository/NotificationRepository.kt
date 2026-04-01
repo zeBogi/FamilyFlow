@@ -110,4 +110,34 @@ class NotificationRepository {
                 }
             }
     }
+
+    fun deleteReadNotifications(
+        userId: String,
+        onSuccess: () -> Unit = {}
+    ) {
+        db.collection("users")
+            .document(userId)
+            .collection("notifications")
+            .get()
+            .addOnSuccessListener { result ->
+                val readDocs = result.documents.filter {
+                    it.getBoolean("isRead") == true
+                }
+
+                if (readDocs.isEmpty()) {
+                    onSuccess()
+                    return@addOnSuccessListener
+                }
+
+                val batch = db.batch()
+
+                for (doc in readDocs) {
+                    batch.delete(doc.reference)
+                }
+
+                batch.commit().addOnSuccessListener {
+                    onSuccess()
+                }
+            }
+    }
 }

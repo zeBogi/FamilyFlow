@@ -19,6 +19,8 @@ class NotificationsActivity : AppCompatActivity() {
 
     private lateinit var listNotifications: ListView
     private lateinit var btnMarkAllAsRead: Button
+    private lateinit var btnDeleteReadNotifications: Button
+
     private var currentNotifications = emptyList<Notification>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -27,6 +29,7 @@ class NotificationsActivity : AppCompatActivity() {
 
         listNotifications = findViewById(R.id.listNotifications)
         btnMarkAllAsRead = findViewById(R.id.btnMarkAllAsRead)
+        btnDeleteReadNotifications = findViewById(R.id.btnDeleteReadNotifications)
 
         val userId = auth.currentUser?.uid
         if (userId == null) {
@@ -41,12 +44,21 @@ class NotificationsActivity : AppCompatActivity() {
             listNotifications.adapter = adapter
 
             val hasUnread = notifications.any { !it.isRead }
+            val hasRead = notifications.any { it.isRead }
+
             btnMarkAllAsRead.isEnabled = hasUnread
+            btnDeleteReadNotifications.isEnabled = hasRead
         }
 
         btnMarkAllAsRead.setOnClickListener {
             repository.markAllAsRead(userId) {
                 Toast.makeText(this, "Minden értesítés olvasott", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        btnDeleteReadNotifications.setOnClickListener {
+            repository.deleteReadNotifications(userId) {
+                Toast.makeText(this, "Az elolvasott értesítések törölve", Toast.LENGTH_SHORT).show()
             }
         }
 
