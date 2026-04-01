@@ -1,11 +1,15 @@
 package com.zerenyi.familyflow.ui.events
 
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
 import android.view.View
 import android.widget.ArrayAdapter
 import android.widget.Button
+import android.widget.FrameLayout
+import android.widget.LinearLayout
 import android.widget.ListView
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.applandeo.materialcalendarview.CalendarDay
@@ -27,6 +31,10 @@ class CalendarActivity : AppCompatActivity() {
 
     private lateinit var calendarView: CalendarView
     private lateinit var listView: ListView
+    private lateinit var scrollDayTimeline: ScrollView
+    private lateinit var layoutTimelineHours: LinearLayout
+    private lateinit var layoutTimelineGrid: FrameLayout
+
     private lateinit var btnPrevMonth: Button
     private lateinit var btnNextMonth: Button
     private lateinit var btnToggleView: Button
@@ -45,12 +53,20 @@ class CalendarActivity : AppCompatActivity() {
 
     private var isWeekView: Boolean = false
 
+    private val startHour = 6
+    private val endHour = 22
+    private val hourHeightDp = 100
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_calendar)
 
         calendarView = findViewById(R.id.calendarView)
         listView = findViewById(R.id.listEventsByDate)
+        scrollDayTimeline = findViewById(R.id.scrollDayTimeline)
+        layoutTimelineHours = findViewById(R.id.layoutTimelineHours)
+        layoutTimelineGrid = findViewById(R.id.layoutTimelineGrid)
+
         btnPrevMonth = findViewById(R.id.btnPrevMonth)
         btnNextMonth = findViewById(R.id.btnNextMonth)
         btnToggleView = findViewById(R.id.btnToggleView)
@@ -79,14 +95,14 @@ class CalendarActivity : AppCompatActivity() {
         )
 
         updateMonthTitle()
+        setupCurrentViewMode()
         loadAllEvents()
 
         calendarView.setOnCalendarDayClickListener(object : OnCalendarDayClickListener {
             override fun onClick(calendarDay: CalendarDay) {
                 val clickedCalendar = calendarDay.calendar
                 selectedDateCalendar = clickedCalendar.clone() as Calendar
-                val selectedDate = formatCalendarDate(clickedCalendar)
-                showEventsForDate(selectedDate)
+                showEventsForDate(formatCalendarDate(clickedCalendar))
             }
         })
 
@@ -136,12 +152,19 @@ class CalendarActivity : AppCompatActivity() {
 
         btnToggleView.setOnClickListener {
             isWeekView = !isWeekView
+            setupCurrentViewMode()
 
             if (isWeekView) {
-                switchToWeekView()
+                currentWeekCalendar = selectedDateCalendar.clone() as Calendar
+                renderWeek()
+                buildEmptyDayTimeline()
             } else {
-                switchToMonthView()
+                currentMonthCalendar = selectedDateCalendar.clone() as Calendar
+                calendarView.setDate(currentMonthCalendar)
+                updateMonthTitle()
             }
+
+            showEventsForDate(formatCalendarDate(selectedDateCalendar))
         }
 
         btnToday.setOnClickListener {
@@ -152,6 +175,7 @@ class CalendarActivity : AppCompatActivity() {
 
             if (isWeekView) {
                 renderWeek()
+                buildEmptyDayTimeline()
             } else {
                 calendarView.setDate(currentMonthCalendar)
                 updateMonthTitle()
@@ -162,22 +186,31 @@ class CalendarActivity : AppCompatActivity() {
 
         listView.setOnItemClickListener { _, _, position, _ ->
             val event = eventsForSelectedDate.getOrNull(position) ?: return@setOnItemClickListener
-
-            val intent = Intent(this, EventDetailActivity::class.java)
-            intent.putExtra("eventId", event.id)
-            intent.putExtra("familyId", event.familyId)
-            intent.putExtra("title", event.title)
-            intent.putExtra("date", event.date)
-            intent.putExtra("location", event.location)
-            intent.putExtra("startTime", event.startTime)
-            intent.putExtra("endTime", event.endTime)
-            intent.putExtra("description", event.description)
-            intent.putStringArrayListExtra("requiredParticipants", ArrayList(event.requiredParticipants))
-            intent.putStringArrayListExtra("optionalParticipants", ArrayList(event.optionalParticipants))
-            intent.putExtra("status", event.status)
-            intent.putExtra("createdBy", event.createdBy)
-            startActivity(intent)
+            openEventDetail(event)
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        loadAllEvents()
+    }
+
+    private fun setupCurrentViewMode() {
+        if (isWeekView) {
+            calendarView.visibility = View.GONE
+            weekViewContainer.visibility = View.VISIBLE
+            listView.visibility = View.GONE
+            scrollDayTimeline.visibility = View.VISIBLE
+            btnToggleView.text = "Havi nézet"
+        } else {
+            calendarView.visibility = View.VISIBLE
+            weekViewContainer.visibility = View.GONE
+            listView.visibility = View.VISIBLE
+            scrollDayTimeline.visibility = View.GONE
+            btnToggleView.text = "Heti nézet"
+        }
+
+        btnToday.visibility = View.VISIBLE
     }
 
     private fun loadAllEvents() {
@@ -218,42 +251,18 @@ class CalendarActivity : AppCompatActivity() {
                         allEvents = events
                         markEventDays(events)
 
-                        val today = Calendar.getInstance()
-                        currentMonthCalendar = today.clone() as Calendar
-                        currentWeekCalendar = today.clone() as Calendar
-                        selectedDateCalendar = today.clone() as Calendar
-
-                        updateMonthTitle()
-                        showEventsForDate(formatCalendarDate(today))
+                        val currentSelectedDate = selectedDateCalendar.clone() as Calendar
+                        showEventsForDate(formatCalendarDate(currentSelectedDate))
 
                         if (isWeekView) {
                             renderWeek()
+                            buildEmptyDayTimeline()
+                        } else {
+                            updateMonthTitle()
+                            calendarView.setDate(currentMonthCalendar)
                         }
                     }
             }
-    }
-
-    private fun switchToWeekView() {
-        calendarView.visibility = View.GONE
-        weekViewContainer.visibility = View.VISIBLE
-        btnToggleView.text = "Havi nézet"
-        btnToday.visibility = View.VISIBLE
-
-        currentWeekCalendar = selectedDateCalendar.clone() as Calendar
-        renderWeek()
-        showEventsForDate(formatCalendarDate(selectedDateCalendar))
-    }
-
-    private fun switchToMonthView() {
-        calendarView.visibility = View.VISIBLE
-        weekViewContainer.visibility = View.GONE
-        btnToggleView.text = "Heti nézet"
-        btnToday.visibility = View.VISIBLE
-
-        currentMonthCalendar = selectedDateCalendar.clone() as Calendar
-        calendarView.setDate(currentMonthCalendar)
-        updateMonthTitle()
-        showEventsForDate(formatCalendarDate(selectedDateCalendar))
     }
 
     private fun renderWeek() {
@@ -283,10 +292,8 @@ class CalendarActivity : AppCompatActivity() {
 
             if (isSameDay(dayCalendar, selectedDateCalendar)) {
                 textView.setBackgroundResource(R.drawable.circle_background)
-                textView.alpha = 1.0f
             } else {
                 textView.setBackgroundResource(android.R.color.transparent)
-                textView.alpha = 1.0f
             }
 
             textView.setOnClickListener {
@@ -295,6 +302,89 @@ class CalendarActivity : AppCompatActivity() {
                 showEventsForDate(formatCalendarDate(selectedDateCalendar))
             }
         }
+    }
+
+    private fun buildEmptyDayTimeline() {
+        layoutTimelineHours.removeAllViews()
+        layoutTimelineGrid.removeAllViews()
+
+        val hourHeightPx = dpToPx(hourHeightDp)
+        val totalHours = endHour - startHour
+        val totalHeight = totalHours * hourHeightPx
+
+        layoutTimelineGrid.layoutParams = layoutTimelineGrid.layoutParams.apply {
+            height = totalHeight
+        }
+
+        for (hour in startHour..endHour) {
+            val hourLabel = TextView(this).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    hourHeightPx
+                )
+                text = String.format("%02d:00", hour)
+                textSize = 14f
+                setPadding(0, dpToPx(4), 0, 0)
+            }
+
+            layoutTimelineHours.addView(hourLabel)
+        }
+
+        for (i in 0 until totalHours) {
+            val line = View(this).apply {
+                layoutParams = FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT,
+                    dpToPx(1)
+                ).apply {
+                    topMargin = i * hourHeightPx
+                }
+                alpha = 0.15f
+                setBackgroundColor(Color.GRAY)
+            }
+
+            layoutTimelineGrid.addView(line)
+        }
+    }
+
+    private fun showEventsForDate(date: String) {
+        val events = allEvents
+            .filter { it.date == date }
+            .sortedBy { timeToSortableNumber(it.startTime) }
+
+        eventsForSelectedDate = events
+
+        if (isWeekView) {
+            buildEmptyDayTimeline()
+        } else {
+            if (events.isEmpty()) {
+                val adapter = ArrayAdapter(
+                    this,
+                    android.R.layout.simple_list_item_1,
+                    listOf("Nincs esemény ezen a napon")
+                )
+                listView.adapter = adapter
+            } else {
+                val adapter = CalendarDayEventsAdapter(this, events)
+                listView.adapter = adapter
+            }
+        }
+    }
+
+    private fun openEventDetail(event: Event) {
+        val intent = Intent(this, EventDetailActivity::class.java)
+        intent.putExtra("eventId", event.id)
+        intent.putExtra("familyId", event.familyId)
+        intent.putExtra("title", event.title)
+        intent.putExtra("date", event.date)
+        intent.putExtra("location", event.location)
+        intent.putExtra("startTime", event.startTime)
+        intent.putExtra("endTime", event.endTime)
+        intent.putExtra("description", event.description)
+        intent.putStringArrayListExtra("requiredParticipants", ArrayList(event.requiredParticipants))
+        intent.putStringArrayListExtra("optionalParticipants", ArrayList(event.optionalParticipants))
+        intent.putExtra("status", event.status)
+        intent.putExtra("createdBy", event.createdBy)
+        startActivity(intent)
     }
 
     private fun formatWeekRange(startOfWeek: Calendar): String {
@@ -368,26 +458,6 @@ class CalendarActivity : AppCompatActivity() {
         calendarView.setCalendarDays(calendarDays)
     }
 
-    private fun showEventsForDate(date: String) {
-        val events = allEvents
-            .filter { it.date == date }
-            .sortedBy { timeToSortableNumber(it.startTime) }
-
-        eventsForSelectedDate = events
-
-        if (events.isEmpty()) {
-            val adapter = ArrayAdapter(
-                this,
-                android.R.layout.simple_list_item_1,
-                listOf("Nincs esemény ezen a napon")
-            )
-            listView.adapter = adapter
-        } else {
-            val adapter = CalendarDayEventsAdapter(this, events)
-            listView.adapter = adapter
-        }
-    }
-
     private fun updateMonthTitle() {
         val formatter = SimpleDateFormat("yyyy. MMMM", Locale("hu"))
         tvCurrentMonth.text = formatter.format(currentMonthCalendar.time)
@@ -429,8 +499,7 @@ class CalendarActivity : AppCompatActivity() {
         return hour * 100 + minute
     }
 
-    override fun onResume() {
-        super.onResume()
-        loadAllEvents()
+    private fun dpToPx(dp: Int): Int {
+        return (dp * resources.displayMetrics.density).toInt()
     }
 }
