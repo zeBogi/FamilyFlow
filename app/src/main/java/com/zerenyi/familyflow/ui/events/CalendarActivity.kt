@@ -6,12 +6,14 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.View
+import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.ScrollView
+import android.widget.Spinner
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.applandeo.materialcalendarview.CalendarDay
@@ -22,6 +24,8 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.zerenyi.familyflow.R
 import com.zerenyi.familyflow.model.Event
+import com.zerenyi.familyflow.model.Profile
+import com.zerenyi.familyflow.repository.ProfileRepository
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -30,14 +34,22 @@ import kotlin.math.min
 
 class CalendarActivity : AppCompatActivity() {
 
+    private enum class CalendarFilter {
+        ALL,
+        MINE,
+        CHILDREN
+    }
+
     private val db = FirebaseFirestore.getInstance()
     private val auth = FirebaseAuth.getInstance()
+    private val profileRepository = ProfileRepository()
 
     private lateinit var calendarView: CalendarView
     private lateinit var listView: ListView
     private lateinit var scrollDayTimeline: ScrollView
     private lateinit var layoutTimelineHours: LinearLayout
     private lateinit var layoutTimelineGrid: FrameLayout
+    private lateinit var spinnerCalendarFilter: Spinner
 
     private lateinit var btnPrevMonth: Button
     private lateinit var btnNextMonth: Button
@@ -50,12 +62,21 @@ class CalendarActivity : AppCompatActivity() {
     private lateinit var weekMarkerViews: List<TextView>
 
     private var allEvents: List<Event> = emptyList()
+    private var filteredEvents: List<Event> = emptyList()
     private var eventsForSelectedDate: List<Event> = emptyList()
+
+    private var allProfiles: List<Profile> = emptyList()
+    private var myProfileId: String? = null
+    private var myProfileType: String? = null
+    private var childrenProfileIds: Set<String> = emptySet()
+
     private var currentMonthCalendar: Calendar = Calendar.getInstance()
     private var currentWeekCalendar: Calendar = Calendar.getInstance()
     private var selectedDateCalendar: Calendar = Calendar.getInstance()
 
     private var isWeekView: Boolean = false
+    private var currentFilter: CalendarFilter = CalendarFilter.ALL
+    private var familyId: String? = null
 
     private val startHour = 6
     private val endHour = 22
@@ -70,6 +91,7 @@ class CalendarActivity : AppCompatActivity() {
         scrollDayTimeline = findViewById(R.id.scrollDayTimeline)
         layoutTimelineHours = findViewById(R.id.layoutTimelineHours)
         layoutTimelineGrid = findViewById(R.id.layoutTimelineGrid)
+        spinnerCalendarFilter = findViewById(R.id.spinnerCalendarFilter)
 
         btnPrevMonth = findViewById(R.id.btnPrevMonth)
         btnNextMonth = findViewById(R.id.btnNextMonth)
@@ -98,9 +120,10 @@ class CalendarActivity : AppCompatActivity() {
             findViewById(R.id.tvWeekMarker7)
         )
 
-        updateMonthTitle()
         setupCurrentViewMode()
-        loadAllEvents()
+        setupFilterSpinner(listOf("Összes esemény"), false)
+        updateMonthTitle()
+        loadAllData()
 
         calendarView.setOnCalendarDayClickListener(object : OnCalendarDayClickListener {
             override fun onClick(calendarDay: CalendarDay) {
@@ -196,7 +219,7 @@ class CalendarActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        loadAllEvents()
+        loadAllData()
     }
 
     private fun setupCurrentViewMode() {
@@ -217,9 +240,14 @@ class CalendarActivity : AppCompatActivity() {
         btnToday.visibility = View.VISIBLE
     }
 
-    private fun loadAllEvents() {
+    private fun loadAllData() {
         allEvents = emptyList()
+        filteredEvents = emptyList()
         eventsForSelectedDate = emptyList()
+        allProfiles = emptyList()
+        myProfileId = null
+        myProfileType = null
+        childrenProfileIds = emptySet()
 
         val userId = auth.currentUser?.uid ?: return
 
@@ -227,45 +255,145 @@ class CalendarActivity : AppCompatActivity() {
             .document(userId)
             .get()
             .addOnSuccessListener { userDoc ->
-                val familyId = userDoc.getString("familyId") ?: return@addOnSuccessListener
+                val loadedFamilyId = userDoc.getString("familyId") ?: return@addOnSuccessListener
+                familyId = loadedFamilyId
 
-                db.collection("families")
-                    .document(familyId)
-                    .collection("events")
-                    .get()
-                    .addOnSuccessListener { result ->
-
-                        val events = result.map { doc ->
-                            Event(
-                                id = doc.id,
-                                familyId = familyId,
-                                createdBy = doc.getString("createdBy") ?: "",
-                                status = doc.getString("status") ?: "pending",
-                                title = doc.getString("title") ?: "",
-                                description = doc.getString("description") ?: "",
-                                date = doc.getString("date") ?: "",
-                                location = doc.getString("location") ?: "",
-                                startTime = doc.getString("startTime") ?: "",
-                                endTime = doc.getString("endTime") ?: "",
-                                requiredParticipants = doc.get("requiredParticipants") as? List<String> ?: emptyList(),
-                                optionalParticipants = doc.get("optionalParticipants") as? List<String> ?: emptyList()
-                            )
-                        }
-
-                        allEvents = events
-                        markEventDays(events)
-
-                        val currentSelectedDate = selectedDateCalendar.clone() as Calendar
-                        showEventsForDate(formatCalendarDate(currentSelectedDate))
-
-                        if (isWeekView) {
-                            renderWeek()
-                        } else {
-                            updateMonthTitle()
-                            calendarView.setDate(currentMonthCalendar)
-                        }
-                    }
+                loadProfilesAndEvents(loadedFamilyId, userId)
             }
+    }
+
+    private fun loadProfilesAndEvents(familyId: String, userId: String) {
+        profileRepository.getProfiles(familyId) { profiles ->
+            allProfiles = profiles
+
+            val myProfile = profiles.firstOrNull { it.userId == userId }
+            myProfileId = myProfile?.id
+            myProfileType = myProfile?.type
+
+            childrenProfileIds = profiles
+                .filter { isChildType(it.type) }
+                .map { it.id }
+                .toSet()
+
+            setupFilterOptions()
+
+            loadEvents(familyId)
+        }
+    }
+
+    private fun loadEvents(familyId: String) {
+        db.collection("families")
+            .document(familyId)
+            .collection("events")
+            .get()
+            .addOnSuccessListener { result ->
+                val events = result.map { doc ->
+                    Event(
+                        id = doc.id,
+                        familyId = familyId,
+                        createdBy = doc.getString("createdBy") ?: "",
+                        status = doc.getString("status") ?: "pending",
+                        title = doc.getString("title") ?: "",
+                        description = doc.getString("description") ?: "",
+                        date = doc.getString("date") ?: "",
+                        location = doc.getString("location") ?: "",
+                        startTime = doc.getString("startTime") ?: "",
+                        endTime = doc.getString("endTime") ?: "",
+                        requiredParticipants = doc.get("requiredParticipants") as? List<String> ?: emptyList(),
+                        optionalParticipants = doc.get("optionalParticipants") as? List<String> ?: emptyList()
+                    )
+                }
+
+                allEvents = events
+                applyCurrentFilterAndRefresh()
+            }
+    }
+
+    private fun setupFilterOptions() {
+        val isParent = isParentType(myProfileType)
+
+        val options = mutableListOf(
+            "Összes esemény",
+            "Saját eseményeim"
+        )
+
+        if (isParent) {
+            options.add("Gyerekek eseményei")
+        }
+
+        setupFilterSpinner(options, true)
+    }
+
+    private fun setupFilterSpinner(options: List<String>, enableListener: Boolean) {
+        val adapter = ArrayAdapter(
+            this,
+            android.R.layout.simple_spinner_item,
+            options
+        )
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        spinnerCalendarFilter.adapter = adapter
+
+        val selectedIndex = when (currentFilter) {
+            CalendarFilter.ALL -> options.indexOf("Összes esemény")
+            CalendarFilter.MINE -> options.indexOf("Saját eseményeim")
+            CalendarFilter.CHILDREN -> options.indexOf("Gyerekek eseményei")
+        }.takeIf { it >= 0 } ?: 0
+
+        spinnerCalendarFilter.setSelection(selectedIndex, false)
+
+        if (enableListener) {
+            spinnerCalendarFilter.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                    currentFilter = when (parent?.getItemAtPosition(position).toString()) {
+                        "Saját eseményeim" -> CalendarFilter.MINE
+                        "Gyerekek eseményei" -> CalendarFilter.CHILDREN
+                        else -> CalendarFilter.ALL
+                    }
+                    applyCurrentFilterAndRefresh()
+                }
+
+                override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+            }
+        }
+    }
+
+    private fun applyCurrentFilterAndRefresh() {
+        filteredEvents = applyFilter(allEvents, currentFilter)
+        markEventDays(filteredEvents)
+
+        if (isWeekView) {
+            renderWeek()
+        } else {
+            updateMonthTitle()
+            calendarView.setDate(currentMonthCalendar)
+        }
+
+        showEventsForDate(formatCalendarDate(selectedDateCalendar))
+    }
+
+    private fun applyFilter(events: List<Event>, filter: CalendarFilter): List<Event> {
+        return when (filter) {
+            CalendarFilter.ALL -> {
+                events
+            }
+
+            CalendarFilter.MINE -> {
+                val myId = myProfileId ?: return emptyList()
+                events.filter { event ->
+                    event.requiredParticipants.contains(myId) ||
+                            event.optionalParticipants.contains(myId)
+                }
+            }
+
+            CalendarFilter.CHILDREN -> {
+                if (!isParentType(myProfileType)) return emptyList()
+
+                events.filter { event ->
+                    event.requiredParticipants.any { it in childrenProfileIds } ||
+                            event.optionalParticipants.any { it in childrenProfileIds }
+                }
+            }
+        }
     }
 
     private fun renderWeek() {
@@ -282,7 +410,7 @@ class CalendarActivity : AppCompatActivity() {
             textView.text = dayCalendar.get(Calendar.DAY_OF_MONTH).toString()
 
             val dateString = formatCalendarDate(dayCalendar)
-            val dayEvents = allEvents.filter { it.date == dateString }
+            val dayEvents = filteredEvents.filter { it.date == dateString && it.status != "rejected" }
 
             val hasPending = dayEvents.any { it.status == "pending" }
             val hasApproved = dayEvents.any { it.status == "approved" }
@@ -333,7 +461,7 @@ class CalendarActivity : AppCompatActivity() {
             layoutTimelineHours.addView(hourLabel)
         }
 
-        for (i in 0 until totalHours + 1) {
+        for (i in 0..totalHours) {
             val line = View(this).apply {
                 layoutParams = FrameLayout.LayoutParams(
                     FrameLayout.LayoutParams.MATCH_PARENT,
@@ -350,7 +478,7 @@ class CalendarActivity : AppCompatActivity() {
     }
 
     private fun showEventsForDate(date: String) {
-        val events = allEvents
+        val events = filteredEvents
             .filter { it.date == date && it.status != "rejected" }
             .sortedBy { timeToSortableNumber(it.startTime) }
 
@@ -377,7 +505,6 @@ class CalendarActivity : AppCompatActivity() {
     private fun renderEventsOnTimeline(events: List<Event>) {
         val hourHeightPx = dpToPx(hourHeightDp).toFloat()
         val minuteHeightPx = hourHeightPx / 60f
-        val gridHeight = (endHour - startHour) * hourHeightPx
 
         for (event in events) {
             val startMinutes = parseTimeToMinutes(event.startTime) ?: continue
@@ -412,10 +539,10 @@ class CalendarActivity : AppCompatActivity() {
         }
 
         scrollDayTimeline.post {
-            val selectedMinutes = parseTimeToMinutes(events.firstOrNull()?.startTime ?: "${startHour}:00")
+            val firstEventMinutes = parseTimeToMinutes(events.firstOrNull()?.startTime ?: "${startHour}:00")
                 ?: (startHour * 60)
             val dayStartMinutes = startHour * 60
-            val targetY = (((selectedMinutes - dayStartMinutes) * minuteHeightPx).toInt() - dpToPx(40))
+            val targetY = (((firstEventMinutes - dayStartMinutes) * minuteHeightPx).toInt() - dpToPx(40))
                 .coerceAtLeast(0)
             scrollDayTimeline.smoothScrollTo(0, targetY)
         }
@@ -555,7 +682,10 @@ class CalendarActivity : AppCompatActivity() {
     }
 
     private fun markEventDays(events: List<Event>) {
-        val eventsByDate = events.groupBy { it.date }
+        val eventsByDate = events
+            .filter { it.status != "rejected" }
+            .groupBy { it.date }
+
         val calendarDays = mutableListOf<CalendarDay>()
 
         for ((date, dayEvents) in eventsByDate) {
@@ -629,6 +759,30 @@ class CalendarActivity : AppCompatActivity() {
         val minute = parts[1].toIntOrNull() ?: return null
 
         return hour * 60 + minute
+    }
+
+    private fun isParentType(type: String?): Boolean {
+        if (type.isNullOrBlank()) return false
+
+        val normalized = type.trim().lowercase()
+
+        return normalized in setOf(
+            "szülő",
+            "szulo",
+            "parent"
+        )
+    }
+
+    private fun isChildType(type: String?): Boolean {
+        if (type.isNullOrBlank()) return false
+
+        val normalized = type.trim().lowercase()
+
+        return normalized in setOf(
+            "gyermek",
+            "gyerek",
+            "child"
+        )
     }
 
     private fun dpToPx(dp: Int): Int {
