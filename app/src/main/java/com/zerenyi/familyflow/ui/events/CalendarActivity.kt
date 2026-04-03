@@ -5,6 +5,7 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.view.MotionEvent
 import android.view.View
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
@@ -20,6 +21,7 @@ import com.applandeo.materialcalendarview.CalendarDay
 import com.applandeo.materialcalendarview.CalendarView
 import com.applandeo.materialcalendarview.listeners.OnCalendarDayClickListener
 import com.applandeo.materialcalendarview.listeners.OnCalendarPageChangeListener
+import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.zerenyi.familyflow.R
@@ -29,6 +31,7 @@ import com.zerenyi.familyflow.repository.ProfileRepository
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
@@ -45,6 +48,7 @@ class CalendarActivity : AppCompatActivity() {
     private val profileRepository = ProfileRepository()
 
     private lateinit var calendarView: CalendarView
+    private lateinit var fabAddEvent: FloatingActionButton
     private lateinit var listView: ListView
     private lateinit var scrollDayTimeline: ScrollView
     private lateinit var layoutTimelineHours: LinearLayout
@@ -92,6 +96,7 @@ class CalendarActivity : AppCompatActivity() {
         layoutTimelineHours = findViewById(R.id.layoutTimelineHours)
         layoutTimelineGrid = findViewById(R.id.layoutTimelineGrid)
         spinnerCalendarFilter = findViewById(R.id.spinnerCalendarFilter)
+        fabAddEvent = findViewById(R.id.fabAddEvent)
 
         btnPrevMonth = findViewById(R.id.btnPrevMonth)
         btnNextMonth = findViewById(R.id.btnNextMonth)
@@ -124,6 +129,7 @@ class CalendarActivity : AppCompatActivity() {
         setupFilterSpinner(listOf("Összes esemény"), false)
         updateMonthTitle()
         loadAllData()
+        setupTimelineLongPress()
 
         calendarView.setOnCalendarDayClickListener(object : OnCalendarDayClickListener {
             override fun onClick(calendarDay: CalendarDay) {
@@ -162,6 +168,10 @@ class CalendarActivity : AppCompatActivity() {
                 calendarView.setDate(currentMonthCalendar)
                 updateMonthTitle()
             }
+        }
+
+        fabAddEvent.setOnClickListener {
+            openAddEventForSelectedDate()
         }
 
         btnNextMonth.setOnClickListener {
@@ -240,6 +250,107 @@ class CalendarActivity : AppCompatActivity() {
         btnToday.visibility = View.VISIBLE
     }
 
+    private fun setupTimelineLongPress() {
+        val handler = android.os.Handler(mainLooper)
+        val longPressDelay = 4000L
+        val touchSlop = android.view.ViewConfiguration.get(this).scaledTouchSlop
+
+        var downX = 0f
+        var downY = 0f
+
+        var isLongPressTriggered = false
+        var longPressCancelledForThisTouch = false
+
+        val longPressRunnable = Runnable {
+            if (!isWeekView) return@Runnable
+            if (isLongPressTriggered) return@Runnable
+            if (longPressCancelledForThisTouch) return@Runnable
+
+            isLongPressTriggered = true
+
+            val startTime = calculateTimeFromTimelineY(downY)
+            val endTime = addHoursToTime(startTime, 1)
+
+            openAddEventForSelectedDateTime(
+                date = formatCalendarDate(selectedDateCalendar),
+                startTime = startTime,
+                endTime = endTime
+            )
+        }
+
+        layoutTimelineGrid.setOnTouchListener { _, event ->
+
+            when (event.actionMasked) {
+
+                MotionEvent.ACTION_DOWN -> {
+                    downX = event.x
+                    downY = event.y
+
+                    isLongPressTriggered = false
+                    longPressCancelledForThisTouch = false
+
+                    handler.removeCallbacks(longPressRunnable)
+                    handler.postDelayed(longPressRunnable, longPressDelay)
+                }
+
+                MotionEvent.ACTION_MOVE -> {
+                    val dx = kotlin.math.abs(event.x - downX)
+                    val dy = kotlin.math.abs(event.y - downY)
+
+                    // 👉 HA egyszer scroll történt → teljes tiltás
+                    if (dx > touchSlop || dy > touchSlop) {
+                        longPressCancelledForThisTouch = true
+                        handler.removeCallbacks(longPressRunnable)
+                    }
+                }
+
+                MotionEvent.ACTION_UP,
+                MotionEvent.ACTION_CANCEL -> {
+                    handler.removeCallbacks(longPressRunnable)
+                }
+            }
+
+            false
+        }
+    }
+
+    private fun calculateTimeFromTimelineY(y: Float): String {
+        val hourHeightPx = dpToPx(hourHeightDp).toFloat()
+        val minuteHeightPx = hourHeightPx / 60f
+
+        val minutesFromStart = (y / minuteHeightPx).toInt()
+        val absoluteMinutes = startHour * 60 + minutesFromStart
+
+        val roundedMinutes = roundToNearest15Minutes(absoluteMinutes)
+            .coerceIn(startHour * 60, (endHour - 1) * 60)
+
+        return minutesToTimeString(roundedMinutes)
+    }
+
+    private fun roundToNearest15Minutes(totalMinutes: Int): Int {
+        return ((totalMinutes + 7) / 15) * 15
+    }
+
+    private fun minutesToTimeString(totalMinutes: Int): String {
+        val hour = totalMinutes / 60
+        val minute = totalMinutes % 60
+        return String.format("%02d:%02d", hour, minute)
+    }
+
+    private fun addHoursToTime(time: String, hoursToAdd: Int): String {
+        val minutes = parseTimeToMinutes(time) ?: return time
+        val newMinutes = (minutes + hoursToAdd * 60).coerceAtMost(endHour * 60)
+        return minutesToTimeString(newMinutes)
+    }
+
+    private fun openAddEventForSelectedDateTime(date: String, startTime: String, endTime: String) {
+        val intent = Intent(this, AddEventActivity::class.java)
+        intent.putExtra("selectedDate", date)
+        intent.putExtra("selectedStartTime", startTime)
+        intent.putExtra("selectedEndTime", endTime)
+        startActivity(intent)
+    }
+
     private fun loadAllData() {
         allEvents = emptyList()
         filteredEvents = emptyList()
@@ -260,6 +371,14 @@ class CalendarActivity : AppCompatActivity() {
 
                 loadProfilesAndEvents(loadedFamilyId, userId)
             }
+    }
+
+    private fun openAddEventForSelectedDate() {
+        val selectedDate = formatCalendarDate(selectedDateCalendar)
+
+        val intent = Intent(this, AddEventActivity::class.java)
+        intent.putExtra("selectedDate", selectedDate)
+        startActivity(intent)
     }
 
     private fun loadProfilesAndEvents(familyId: String, userId: String) {

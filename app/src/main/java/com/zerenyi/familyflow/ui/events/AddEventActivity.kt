@@ -37,6 +37,11 @@ class AddEventActivity : AppCompatActivity() {
     private var selectedEndTime: String = ""
     private var familyId: String = ""
 
+    private var preselectedStartTimeFromCalendar: String = ""
+    private var preselectedEndTimeFromCalendar: String = ""
+
+    private var preselectedDateFromCalendar: String = ""
+
     private var eventId: String? = null
     private var existingRequiredParticipants: ArrayList<String> = arrayListOf()
     private var existingOptionalParticipants: ArrayList<String> = arrayListOf()
@@ -66,6 +71,9 @@ class AddEventActivity : AppCompatActivity() {
 
         eventId = intent.getStringExtra("eventId")
         familyId = intent.getStringExtra("familyId") ?: ""
+        preselectedDateFromCalendar = intent.getStringExtra("selectedDate") ?: ""
+        preselectedStartTimeFromCalendar = intent.getStringExtra("selectedStartTime") ?: ""
+        preselectedEndTimeFromCalendar = intent.getStringExtra("selectedEndTime") ?: ""
 
         existingRequiredParticipants =
             intent.getStringArrayListExtra("requiredParticipants") ?: arrayListOf()
@@ -94,6 +102,19 @@ class AddEventActivity : AppCompatActivity() {
                 if (existingStartTime.isNotEmpty()) existingStartTime else "Nincs kiválasztva"
             tvEndTime.text =
                 if (existingEndTime.isNotEmpty()) existingEndTime else "Nincs kiválasztva"
+        } else if (preselectedDateFromCalendar.isNotEmpty()) {
+            selectedDate = preselectedDateFromCalendar
+            tvDate.text = selectedDate
+
+            if (preselectedStartTimeFromCalendar.isNotEmpty()) {
+                selectedStartTime = preselectedStartTimeFromCalendar
+                tvStartTime.text = selectedStartTime
+            }
+
+            if (preselectedEndTimeFromCalendar.isNotEmpty()) {
+                selectedEndTime = preselectedEndTimeFromCalendar
+                tvEndTime.text = selectedEndTime
+            }
         }
 
         if (familyId.isNotEmpty()) {
