@@ -66,13 +66,22 @@ class NotificationsActivity : AppCompatActivity() {
             val notification = currentNotifications.getOrNull(position) ?: return@setOnItemClickListener
 
             repository.markAsRead(userId, notification.id) {
-                if (notification.eventId.isNotEmpty() && notification.familyId.isNotEmpty()) {
-                    val intent = Intent(this, EventDetailActivity::class.java)
-                    intent.putExtra("eventId", notification.eventId)
-                    intent.putExtra("familyId", notification.familyId)
-                    startActivity(intent)
-                }
+                openNotificationTarget(notification)
             }
         }
+    }
+
+    private fun openNotificationTarget(notification: Notification) {
+        val hasEventTarget =
+            notification.eventId.isNotBlank() && notification.familyId.isNotBlank()
+
+        if (!hasEventTarget) {
+            return
+        }
+
+        val intent = Intent(this, EventDetailActivity::class.java)
+        intent.putExtra("eventId", notification.eventId)
+        intent.putExtra("familyId", notification.familyId)
+        startActivity(intent)
     }
 }

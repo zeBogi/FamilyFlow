@@ -14,9 +14,8 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.zerenyi.familyflow.R
 import com.zerenyi.familyflow.model.Event
-import com.zerenyi.familyflow.model.Notification
+import com.zerenyi.familyflow.repository.EventNotificationHelper
 import com.zerenyi.familyflow.repository.EventRepository
-import com.zerenyi.familyflow.repository.NotificationRepository
 import com.zerenyi.familyflow.repository.ProfileRepository
 import java.util.Calendar
 
@@ -26,7 +25,8 @@ class AddEventActivity : AppCompatActivity() {
     private val db = FirebaseFirestore.getInstance()
     private val repository = EventRepository()
     private val profileRepository = ProfileRepository()
-    private val notificationRepository = NotificationRepository()
+
+    private val eventNotificationHelper = EventNotificationHelper()
 
     private lateinit var recyclerParticipants: RecyclerView
     private lateinit var participantAdapter: EventParticipantSelectAdapter
@@ -257,12 +257,13 @@ class AddEventActivity : AppCompatActivity() {
                             )
 
                             repository.addEvent(event) { newEventId ->
-                                createNewEventNotifications(
-                                    creatorUserId = userId,
-                                    familyId = familyId,
-                                    title = title,
-                                    eventId = newEventId
+                                val savedEvent = event.copy(id = newEventId)
+
+                                eventNotificationHelper.notifyEventCreated(
+                                    event = savedEvent,
+                                    creatorRole = role
                                 )
+
                                 Toast.makeText(this, "Esemény mentve", Toast.LENGTH_SHORT).show()
                                 finish()
                             }
@@ -308,6 +309,8 @@ class AddEventActivity : AppCompatActivity() {
             .document(currentEventId)
             .get()
             .addOnSuccessListener { document ->
+                val oldCreatedBy = document.getString("createdBy") ?: editorUserId
+                val oldStatus = document.getString("status") ?: "pending"
                 val oldRequiredParticipants =
                     document.get("requiredParticipants") as? List<String> ?: emptyList()
                 val oldOptionalParticipants =
@@ -322,8 +325,8 @@ class AddEventActivity : AppCompatActivity() {
                 val updatedEvent = Event(
                     id = currentEventId,
                     familyId = familyId,
-                    createdBy = editorUserId,
-                    status = status,
+                    createdBy = oldCreatedBy,
+                    status = oldStatus,
                     title = title,
                     description = description,
                     date = selectedDate,
@@ -336,11 +339,9 @@ class AddEventActivity : AppCompatActivity() {
                 )
 
                 repository.updateEvent(updatedEvent) {
-                    createUpdateEventNotifications(
-                        creatorUserId = editorUserId,
-                        familyId = familyId,
-                        title = title,
-                        event = updatedEvent
+                    eventNotificationHelper.notifyEventUpdated(
+                        event = updatedEvent,
+                        editorUserId = editorUserId
                     )
 
                     createParticipantChangeNotifications(
@@ -369,95 +370,6 @@ class AddEventActivity : AppCompatActivity() {
             }
     }
 
-    private fun createNewEventNotifications(
-        creatorUserId: String,
-        familyId: String,
-        title: String,
-        eventId: String
-    ) {
-        db.collection("users")
-            .whereEqualTo("familyId", familyId)
-            .get()
-            .addOnSuccessListener { result ->
-                for (doc in result.documents) {
-                    val targetUserId = doc.id
-
-                    if (targetUserId == creatorUserId) continue
-
-                    val notification = Notification(
-                        title = "Új esemény",
-                        message = "Új esemény jött létre: $title",
-                        type = "new_event",
-                        eventId = eventId,
-                        familyId = familyId,
-                        createdAt = System.currentTimeMillis()
-                    )
-
-                    notificationRepository.createNotificationForUser(targetUserId, notification)
-                }
-            }
-    }
-
-    private fun createUpdateEventNotifications(
-        creatorUserId: String,
-        familyId: String,
-        title: String,
-        event: Event
-    ) {
-        db.collection("users")
-            .whereEqualTo("familyId", familyId)
-            .get()
-            .addOnSuccessListener { userResult ->
-
-                val parentUserIds = mutableSetOf<String>()
-
-                for (doc in userResult.documents) {
-                    val role = doc.getString("role")
-                    if (role == "parent") {
-                        parentUserIds.add(doc.id)
-                    }
-                }
-
-                db.collection("families")
-                    .document(familyId)
-                    .collection("profiles")
-                    .get()
-                    .addOnSuccessListener { profileResult ->
-
-                        val participantUserIds = mutableSetOf<String>()
-                        val allParticipantIds =
-                            event.requiredParticipants + event.optionalParticipants
-
-                        for (doc in profileResult.documents) {
-                            val profileId = doc.id
-                            val userId = doc.getString("userId")
-
-                            if (allParticipantIds.contains(profileId) && !userId.isNullOrEmpty()) {
-                                participantUserIds.add(userId)
-                            }
-                        }
-
-                        val targetUserIds = (parentUserIds + participantUserIds).toMutableSet()
-                        targetUserIds.remove(creatorUserId)
-
-                        for (targetUserId in targetUserIds) {
-                            val notification = Notification(
-                                title = "Esemény módosítva",
-                                message = "Módosult az esemény: $title",
-                                type = "event_updated",
-                                eventId = event.id,
-                                familyId = familyId,
-                                createdAt = System.currentTimeMillis()
-                            )
-
-                            notificationRepository.createNotificationForUser(
-                                targetUserId,
-                                notification
-                            )
-                        }
-                    }
-            }
-    }
 
     private fun createParticipantChangeNotifications(
         editorUserId: String,
@@ -479,97 +391,43 @@ class AddEventActivity : AppCompatActivity() {
             return
         }
 
-        db.collection("users")
-            .whereEqualTo("familyId", familyId)
+        db.collection("families")
+            .document(familyId)
+            .collection("profiles")
             .get()
-            .addOnSuccessListener { userResult ->
+            .addOnSuccessListener { profileResult ->
 
-                val parentUserIds = mutableSetOf<String>()
-                for (doc in userResult.documents) {
-                    val role = doc.getString("role")
-                    if (role == "parent") {
-                        parentUserIds.add(doc.id)
+                val addedUserIds = mutableSetOf<String>()
+                val removedUserIds = mutableSetOf<String>()
+
+                for (doc in profileResult.documents) {
+                    val profileId = doc.id
+                    val userId = doc.getString("userId") ?: continue
+
+                    if (addedParticipantIds.contains(profileId)) {
+                        addedUserIds.add(userId)
+                    }
+
+                    if (removedParticipantIds.contains(profileId)) {
+                        removedUserIds.add(userId)
                     }
                 }
 
-                db.collection("families")
-                    .document(familyId)
-                    .collection("profiles")
-                    .get()
-                    .addOnSuccessListener { profileResult ->
+                eventNotificationHelper.notifyParticipantsAdded(
+                    familyId = familyId,
+                    eventId = eventId,
+                    title = title,
+                    addedUserIds = addedUserIds.toList(),
+                    editorUserId = editorUserId
+                )
 
-                        val addedUserIds = mutableSetOf<String>()
-                        val removedUserIds = mutableSetOf<String>()
-
-                        for (doc in profileResult.documents) {
-                            val profileId = doc.id
-                            val userId = doc.getString("userId") ?: continue
-
-                            if (addedParticipantIds.contains(profileId)) {
-                                addedUserIds.add(userId)
-                            }
-
-                            if (removedParticipantIds.contains(profileId)) {
-                                removedUserIds.add(userId)
-                            }
-                        }
-
-                        for (targetUserId in addedUserIds) {
-                            if (targetUserId == editorUserId) continue
-
-                            val notification = Notification(
-                                title = "Hozzáadtak egy eseményhez",
-                                message = "Hozzáadtak az eseményhez: $title",
-                                type = "participant_added",
-                                eventId = eventId,
-                                familyId = familyId,
-                                createdAt = System.currentTimeMillis()
-                            )
-
-                            notificationRepository.createNotificationForUser(
-                                targetUserId,
-                                notification
-                            )
-                        }
-
-                        for (targetUserId in removedUserIds) {
-                            if (targetUserId == editorUserId) continue
-
-                            val notification = Notification(
-                                title = "Eltávolítottak egy eseményből",
-                                message = "Eltávolítottak az eseményből: $title",
-                                type = "participant_removed",
-                                eventId = eventId,
-                                familyId = familyId,
-                                createdAt = System.currentTimeMillis()
-                            )
-
-                            notificationRepository.createNotificationForUser(
-                                targetUserId,
-                                notification
-                            )
-                        }
-
-                        if (addedParticipantIds.isNotEmpty() || removedParticipantIds.isNotEmpty()) {
-                            for (parentUserId in parentUserIds) {
-                                if (parentUserId == editorUserId) continue
-
-                                val notification = Notification(
-                                    title = "Résztvevők módosultak",
-                                    message = "Megváltoztak a résztvevők ennél az eseménynél: $title",
-                                    type = "participants_changed",
-                                    eventId = eventId,
-                                    familyId = familyId,
-                                    createdAt = System.currentTimeMillis()
-                                )
-
-                                notificationRepository.createNotificationForUser(
-                                    parentUserId,
-                                    notification
-                                )
-                            }
-                        }
-                    }
+                eventNotificationHelper.notifyParticipantsRemoved(
+                    familyId = familyId,
+                    eventId = eventId,
+                    title = title,
+                    removedUserIds = removedUserIds.toList(),
+                    editorUserId = editorUserId
+                )
             }
     }
 

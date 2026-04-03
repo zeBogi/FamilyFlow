@@ -27,10 +27,35 @@ class NotificationListAdapter(
 
         val notification = notifications[position]
 
-        tvTitle.text = notification.title
+        tvTitle.text = buildDisplayTitle(notification)
         tvMessage.text = notification.message
         tvDate.text = DateFormat.format("yyyy.MM.dd HH:mm", Date(notification.createdAt))
 
+        applyReadStyle(notification, tvTitle, tvMessage, tvDate)
+
+        return view
+    }
+
+    private fun buildDisplayTitle(notification: Notification): String {
+        return when (notification.type) {
+            "event_created" -> "📅 Új esemény"
+            "event_pending_approval" -> "⏳ Jóváhagyásra vár"
+            "event_approved" -> "✅ Esemény jóváhagyva"
+            "event_rejected" -> "❌ Esemény elutasítva"
+            "event_updated" -> "✏️ Esemény módosítva"
+            "event_deleted" -> "🗑️ Esemény törölve"
+            "participant_added" -> "➕ Hozzáadtak egy eseményhez"
+            "participant_removed" -> "➖ Eltávolítottak egy eseményből"
+            else -> notification.title
+        }
+    }
+
+    private fun applyReadStyle(
+        notification: Notification,
+        tvTitle: TextView,
+        tvMessage: TextView,
+        tvDate: TextView
+    ) {
         if (notification.isRead) {
             tvTitle.setTypeface(null, Typeface.NORMAL)
             tvMessage.setTypeface(null, Typeface.NORMAL)
@@ -46,7 +71,5 @@ class NotificationListAdapter(
             tvMessage.alpha = 1.0f
             tvDate.alpha = 1.0f
         }
-
-        return view
     }
 }

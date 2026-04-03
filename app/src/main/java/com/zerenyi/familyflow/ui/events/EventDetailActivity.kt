@@ -12,6 +12,7 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.zerenyi.familyflow.R
 import com.zerenyi.familyflow.model.Profile
+import com.zerenyi.familyflow.repository.EventNotificationHelper
 import com.zerenyi.familyflow.repository.EventRepository
 
 class EventDetailActivity : AppCompatActivity() {
@@ -19,6 +20,8 @@ class EventDetailActivity : AppCompatActivity() {
     private val db = FirebaseFirestore.getInstance()
     private val auth = FirebaseAuth.getInstance()
     private val repository = EventRepository()
+
+    private val eventNotificationHelper = EventNotificationHelper()
 
     private lateinit var eventId: String
     private lateinit var familyId: String
@@ -73,7 +76,29 @@ class EventDetailActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
+            val deleterUserId = auth.currentUser?.uid ?: return@setOnClickListener
+
+            val eventToDelete = com.zerenyi.familyflow.model.Event(
+                id = eventId,
+                familyId = familyId,
+                createdBy = currentCreatedBy,
+                title = tvTitle.text.toString(),
+                description = normalizeDisplayedText(tvDescription.text.toString()),
+                date = tvDate.text.toString(),
+                location = normalizeDisplayedText(tvLocation.text.toString()),
+                startTime = extractStartTime(tvTimeRange.text.toString()),
+                endTime = extractEndTime(tvTimeRange.text.toString()),
+                requiredParticipants = currentRequiredParticipantIds,
+                optionalParticipants = currentOptionalParticipantIds,
+                optionalResponses = currentOptionalResponses
+            )
+
             repository.deleteEvent(familyId, eventId) {
+                eventNotificationHelper.notifyEventDeleted(
+                    event = eventToDelete,
+                    deleterUserId = deleterUserId
+                )
+
                 Toast.makeText(this, "Esemény törölve", Toast.LENGTH_SHORT).show()
                 finish()
             }
@@ -101,14 +126,48 @@ class EventDetailActivity : AppCompatActivity() {
         }
 
         btnApproveEvent.setOnClickListener {
+            val approvedEvent = com.zerenyi.familyflow.model.Event(
+                id = eventId,
+                familyId = familyId,
+                createdBy = currentCreatedBy,
+                status = "approved",
+                title = tvTitle.text.toString(),
+                description = normalizeDisplayedText(tvDescription.text.toString()),
+                date = tvDate.text.toString(),
+                location = normalizeDisplayedText(tvLocation.text.toString()),
+                startTime = extractStartTime(tvTimeRange.text.toString()),
+                endTime = extractEndTime(tvTimeRange.text.toString()),
+                requiredParticipants = currentRequiredParticipantIds,
+                optionalParticipants = currentOptionalParticipantIds,
+                optionalResponses = currentOptionalResponses
+            )
+
             repository.approveEvent(familyId, eventId) {
+                eventNotificationHelper.notifyEventApproved(approvedEvent)
                 Toast.makeText(this, "Esemény jóváhagyva", Toast.LENGTH_SHORT).show()
                 loadEventDetails()
             }
         }
 
         btnRejectEvent.setOnClickListener {
+            val rejectedEvent = com.zerenyi.familyflow.model.Event(
+                id = eventId,
+                familyId = familyId,
+                createdBy = currentCreatedBy,
+                status = "rejected",
+                title = tvTitle.text.toString(),
+                description = normalizeDisplayedText(tvDescription.text.toString()),
+                date = tvDate.text.toString(),
+                location = normalizeDisplayedText(tvLocation.text.toString()),
+                startTime = extractStartTime(tvTimeRange.text.toString()),
+                endTime = extractEndTime(tvTimeRange.text.toString()),
+                requiredParticipants = currentRequiredParticipantIds,
+                optionalParticipants = currentOptionalParticipantIds,
+                optionalResponses = currentOptionalResponses
+            )
+
             repository.rejectEvent(familyId, eventId) {
+                eventNotificationHelper.notifyEventRejected(rejectedEvent)
                 Toast.makeText(this, "Esemény elutasítva", Toast.LENGTH_SHORT).show()
                 loadEventDetails()
             }

@@ -21,6 +21,33 @@ class NotificationRepository {
             }
     }
 
+    fun createNotificationForUsers(
+        userIds: List<String>,
+        notification: Notification,
+        onSuccess: () -> Unit = {}
+    ) {
+        val uniqueUserIds = userIds.distinct()
+        if (uniqueUserIds.isEmpty()) {
+            onSuccess()
+            return
+        }
+
+        val batch = db.batch()
+
+        for (userId in uniqueUserIds) {
+            val docRef = db.collection("users")
+                .document(userId)
+                .collection("notifications")
+                .document()
+
+            batch.set(docRef, notification.copy(id = docRef.id))
+        }
+
+        batch.commit().addOnSuccessListener {
+            onSuccess()
+        }
+    }
+
     fun observeNotifications(
         userId: String,
         onResult: (List<Notification>) -> Unit
@@ -40,7 +67,7 @@ class NotificationRepository {
                         eventId = doc.getString("eventId") ?: "",
                         familyId = doc.getString("familyId") ?: "",
                         createdAt = doc.getLong("createdAt") ?: 0L,
-                        isRead = doc.getBoolean("isRead") ?: false
+                        isRead = doc.getBoolean("isRead") ?: doc.getBoolean("read") ?: false
                     )
                 }.sortedByDescending { it.createdAt }
 
@@ -59,7 +86,7 @@ class NotificationRepository {
                 if (result == null) return@addSnapshotListener
 
                 val unreadCount = result.documents.count { doc ->
-                    doc.getBoolean("isRead") != true
+                    (doc.getBoolean("isRead") ?: doc.getBoolean("read") ?: false) != true
                 }
 
                 onResult(unreadCount)
@@ -91,7 +118,7 @@ class NotificationRepository {
             .get()
             .addOnSuccessListener { result ->
                 val unreadDocs = result.documents.filter {
-                    it.getBoolean("isRead") != true
+                    (it.getBoolean("isRead") ?: it.getBoolean("read") ?: false) != true
                 }
 
                 if (unreadDocs.isEmpty()) {
@@ -121,7 +148,7 @@ class NotificationRepository {
             .get()
             .addOnSuccessListener { result ->
                 val readDocs = result.documents.filter {
-                    it.getBoolean("isRead") == true
+                    (it.getBoolean("isRead") ?: it.getBoolean("read") ?: false) == true
                 }
 
                 if (readDocs.isEmpty()) {
