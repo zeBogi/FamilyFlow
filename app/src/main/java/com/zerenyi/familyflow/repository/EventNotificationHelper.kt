@@ -17,7 +17,11 @@ class EventNotificationHelper(
         if (creatorRole == "parent") {
             getParticipantUserIds(event.familyId, event) { participantUserIds ->
                 val targetUserIds = participantUserIds
+                    .filter { it.isNotBlank() }
+                    .distinct()
                     .filter { it != event.createdBy }
+
+                if (targetUserIds.isEmpty()) return@getParticipantUserIds
 
                 val notification = Notification(
                     title = "Új esemény",
@@ -32,6 +36,13 @@ class EventNotificationHelper(
             }
         } else {
             getParentUserIds(event.familyId) { parentUserIds ->
+                val targetUserIds = parentUserIds
+                    .filter { it.isNotBlank() }
+                    .distinct()
+                    .filter { it != event.createdBy }
+
+                if (targetUserIds.isEmpty()) return@getParentUserIds
+
                 val notification = Notification(
                     title = "Új esemény jóváhagyásra vár",
                     message = "Jóváhagyásra váró esemény: ${event.title}",
@@ -41,7 +52,7 @@ class EventNotificationHelper(
                     createdAt = System.currentTimeMillis()
                 )
 
-                notificationRepository.createNotificationForUsers(parentUserIds, notification)
+                notificationRepository.createNotificationForUsers(targetUserIds, notification)
             }
         }
     }
@@ -50,8 +61,11 @@ class EventNotificationHelper(
         event: Event
     ) {
         getParticipantUserIds(event.familyId, event) { participantUserIds ->
-            val allTargets = (participantUserIds + event.createdBy)
+            val targetUserIds = (participantUserIds + event.createdBy)
+                .filter { it.isNotBlank() }
                 .distinct()
+
+            if (targetUserIds.isEmpty()) return@getParticipantUserIds
 
             val notification = Notification(
                 title = "Esemény jóváhagyva",
@@ -62,13 +76,15 @@ class EventNotificationHelper(
                 createdAt = System.currentTimeMillis()
             )
 
-            notificationRepository.createNotificationForUsers(allTargets, notification)
+            notificationRepository.createNotificationForUsers(targetUserIds, notification)
         }
     }
 
     fun notifyEventRejected(
         event: Event
     ) {
+        if (event.createdBy.isBlank()) return
+
         val notification = Notification(
             title = "Esemény elutasítva",
             message = "Az esemény el lett utasítva: ${event.title}",
@@ -86,9 +102,12 @@ class EventNotificationHelper(
         editorUserId: String
     ) {
         getParticipantUserIds(event.familyId, event) { participantUserIds ->
-            val targets = (participantUserIds + event.createdBy)
+            val targetUserIds = (participantUserIds + event.createdBy)
+                .filter { it.isNotBlank() }
                 .distinct()
                 .filter { it != editorUserId }
+
+            if (targetUserIds.isEmpty()) return@getParticipantUserIds
 
             val notification = Notification(
                 title = "Esemény módosítva",
@@ -99,7 +118,7 @@ class EventNotificationHelper(
                 createdAt = System.currentTimeMillis()
             )
 
-            notificationRepository.createNotificationForUsers(targets, notification)
+            notificationRepository.createNotificationForUsers(targetUserIds, notification)
         }
     }
 
@@ -108,9 +127,12 @@ class EventNotificationHelper(
         deleterUserId: String
     ) {
         getParticipantUserIds(event.familyId, event) { participantUserIds ->
-            val targets = (participantUserIds + event.createdBy)
+            val targetUserIds = (participantUserIds + event.createdBy)
+                .filter { it.isNotBlank() }
                 .distinct()
                 .filter { it != deleterUserId }
+
+            if (targetUserIds.isEmpty()) return@getParticipantUserIds
 
             val notification = Notification(
                 title = "Esemény törölve",
@@ -121,7 +143,7 @@ class EventNotificationHelper(
                 createdAt = System.currentTimeMillis()
             )
 
-            notificationRepository.createNotificationForUsers(targets, notification)
+            notificationRepository.createNotificationForUsers(targetUserIds, notification)
         }
     }
 
@@ -132,11 +154,12 @@ class EventNotificationHelper(
         addedUserIds: List<String>,
         editorUserId: String
     ) {
-        val targets = addedUserIds
+        val targetUserIds = addedUserIds
+            .filter { it.isNotBlank() }
             .distinct()
             .filter { it != editorUserId }
 
-        if (targets.isEmpty()) return
+        if (targetUserIds.isEmpty()) return
 
         val notification = Notification(
             title = "Hozzáadtak egy eseményhez",
@@ -147,7 +170,7 @@ class EventNotificationHelper(
             createdAt = System.currentTimeMillis()
         )
 
-        notificationRepository.createNotificationForUsers(targets, notification)
+        notificationRepository.createNotificationForUsers(targetUserIds, notification)
     }
 
     fun notifyParticipantsRemoved(
@@ -157,11 +180,12 @@ class EventNotificationHelper(
         removedUserIds: List<String>,
         editorUserId: String
     ) {
-        val targets = removedUserIds
+        val targetUserIds = removedUserIds
+            .filter { it.isNotBlank() }
             .distinct()
             .filter { it != editorUserId }
 
-        if (targets.isEmpty()) return
+        if (targetUserIds.isEmpty()) return
 
         val notification = Notification(
             title = "Eltávolítottak egy eseményből",
@@ -172,7 +196,54 @@ class EventNotificationHelper(
             createdAt = System.currentTimeMillis()
         )
 
-        notificationRepository.createNotificationForUsers(targets, notification)
+        notificationRepository.createNotificationForUsers(targetUserIds, notification)
+    }
+
+    fun notifyOptionalResponseChanged(
+        familyId: String,
+        eventId: String,
+        eventTitle: String,
+        responderProfileId: String,
+        response: String?,
+        eventCreatedBy: String
+    ) {
+        if (responderProfileId.isBlank()) return
+
+        db.collection("families")
+            .document(familyId)
+            .collection("profiles")
+            .document(responderProfileId)
+            .get()
+            .addOnSuccessListener { profileDoc ->
+                val responderName = profileDoc.getString("name") ?: "Valaki"
+                val responderUserId = profileDoc.getString("userId") ?: ""
+
+                getParentUserIds(familyId) { parentUserIds ->
+                    val targetUserIds = (parentUserIds + eventCreatedBy)
+                        .filter { it.isNotBlank() }
+                        .distinct()
+                        .filter { it != responderUserId }
+
+                    if (targetUserIds.isEmpty()) return@getParentUserIds
+
+                    val message = when (response) {
+                        "accepted" -> "$responderName elfogadta a részvételt ennél az eseménynél: $eventTitle"
+                        "declined" -> "$responderName lemondta a részvételt ennél az eseménynél: $eventTitle"
+                        else -> "$responderName törölte a visszajelzését ennél az eseménynél: $eventTitle"
+                    }
+
+                    val notification = Notification(
+                        title = "Résztvevői visszajelzés",
+                        message = message,
+                        type = NotificationTypes.PARTICIPANT_RESPONSE_UPDATED,
+                        eventId = eventId,
+                        familyId = familyId,
+                        createdAt = System.currentTimeMillis()
+                    )
+
+                    notificationRepository.createNotificationForUsers(targetUserIds, notification)
+                }
+            }
     }
 
     private fun getParentUserIds(

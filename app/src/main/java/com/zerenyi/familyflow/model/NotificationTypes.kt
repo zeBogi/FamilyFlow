@@ -9,4 +9,5 @@ object NotificationTypes {
     const val EVENT_DELETED = "event_deleted"
     const val PARTICIPANT_ADDED = "participant_added"
     const val PARTICIPANT_REMOVED = "participant_removed"
+    const val PARTICIPANT_RESPONSE_UPDATED = "participant_response_updated"
 }

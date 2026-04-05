@@ -321,11 +321,21 @@ class EventDetailActivity : AppCompatActivity() {
                     responses = optionalResponses
                 ) { profileId, response ->
                     repository.setOptionalResponse(familyId, eventId, profileId, response) {
+                        eventNotificationHelper.notifyOptionalResponseChanged(
+                            familyId = familyId,
+                            eventId = eventId,
+                            eventTitle = tvTitle.text.toString(),
+                            responderProfileId = profileId,
+                            response = response,
+                            eventCreatedBy = currentCreatedBy
+                        )
+
                         val message = when (response) {
                             "accepted" -> "Részvétel visszajelezve"
                             "declined" -> "Lemondás rögzítve"
                             else -> "Visszajelzés törölve"
                         }
+
                         Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
                         loadEventDetails()
                     }
