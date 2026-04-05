@@ -48,7 +48,7 @@ class EventsListAdapter(
             }
 
             else -> {
-                tvEventStatus.text = "Jóváhagyott"
+                tvEventStatus.text = ""
                 tvEventTitle.alpha = 1.0f
                 tvEventStatus.alpha = 1.0f
                 tvParticipationType.alpha = 1.0f
@@ -58,6 +58,7 @@ class EventsListAdapter(
         if (showParticipationType && myProfileId != null) {
             if (event.requiredParticipants.contains(myProfileId)) {
                 tvParticipationType.text = "• Kötelező"
+                tvParticipationType.setTextColor(0xFFD32F2F.toInt())
                 tvParticipationType.visibility = View.VISIBLE
             } else {
                 tvParticipationType.visibility = View.GONE

@@ -170,7 +170,7 @@ class FamilyDashboardActivity : AppCompatActivity() {
             val validEvents = events.filter { it.status == "approved" || it.status == "pending" }
 
             val myNext = selectMyNextEvent(validEvents, myProfileId)
-            val familyNext = selectFamilyNextEvent(validEvents)
+            val familyNext = selectFamilyNextEvent(validEvents, myProfileId)
 
             tvMyNextEvent.text = if (myNext == null) {
                 "Nincs esemény"
@@ -194,11 +194,48 @@ class FamilyDashboardActivity : AppCompatActivity() {
                     event.optionalParticipants.contains(myProfileId)
         }
 
-        return myEvents.minByOrNull { "${it.date} ${it.startTime}" }
+        return myEvents.minByOrNull { eventSortValue(it) }
     }
 
-    private fun selectFamilyNextEvent(events: List<Event>): Event? {
-        return events.minByOrNull { "${it.date} ${it.startTime}" }
+    private fun selectFamilyNextEvent(events: List<Event>, myProfileId: String?): Event? {
+        val familyOnlyEvents = if (myProfileId.isNullOrBlank()) {
+            events
+        } else {
+            events.filterNot { event ->
+                event.requiredParticipants.contains(myProfileId) ||
+                        event.optionalParticipants.contains(myProfileId)
+            }
+        }
+
+        return familyOnlyEvents.minByOrNull { eventSortValue(it) }
+    }
+
+    private fun eventSortValue(event: Event): Int {
+        val dateValue = dateToSortableNumber(event.date)
+        val timeValue = timeToSortableNumber(event.startTime)
+
+        return dateValue * 10000 + timeValue
+    }
+
+    private fun dateToSortableNumber(date: String): Int {
+        val parts = date.split(".")
+        if (parts.size != 3) return Int.MAX_VALUE
+
+        val year = parts[0].toIntOrNull() ?: return Int.MAX_VALUE
+        val month = parts[1].toIntOrNull() ?: return Int.MAX_VALUE
+        val day = parts[2].toIntOrNull() ?: return Int.MAX_VALUE
+
+        return year * 10000 + month * 100 + day
+    }
+
+    private fun timeToSortableNumber(time: String): Int {
+        val parts = time.split(":")
+        if (parts.size != 2) return Int.MAX_VALUE
+
+        val hour = parts[0].toIntOrNull() ?: return Int.MAX_VALUE
+        val minute = parts[1].toIntOrNull() ?: return Int.MAX_VALUE
+
+        return hour * 100 + minute
     }
 
     private fun setupClickListeners() {
