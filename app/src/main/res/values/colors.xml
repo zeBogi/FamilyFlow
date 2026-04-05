@@ -1,6 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
-    <color name="purple_500">#6750A4</color>
+
+    <!-- Régi színek, hogy a meglévő képernyők se törjenek el -->
+    <color name="purple_200">#BB86FC</color>
+    <color name="purple_500">#8B7FE8</color>
+    <color name="purple_700">#6C63B8</color>
+    <color name="teal_200">#79C88A</color>
+    <color name="teal_700">#5FA86E</color>
+    <color name="black">#000000</color>
+    <color name="white">#FFFFFF</color>
+
+    <!-- Háttér és szövegek -->
+    <color name="background">#F8F9FA</color>
+    <color name="text_primary">#343A40</color>
+    <color name="text_secondary">#6C757D</color>
+
+    <!-- Dashboardhoz illesztett színnevek -->
+    <!-- Értesítés -->
+    <color name="primary_purple">#F08A66</color>
+    <color name="soft_purple">#FDEDE7</color>
+
+    <!-- Saját esemény -->
+    <color name="primary_green">#FCBFDC7C</color>
+    <color name="soft_green">#EAF7EC</color>
+
+    <!-- Családi esemény -->
+    <color name="primary_blue">#70CBF8</color>
+    <color name="soft_blue">#EAF4FA</color>
+
+    <!-- Opcionális, ha később közvetlenül is használnád -->
+    <color name="personal_event">#8ECAE6</color>
+    <color name="family_event">#95AD95</color>
+    <color name="notification_event">#E29578</color>
+
+    <color name="soft_personal">#E3F2F9</color>
+    <color name="soft_family">#EDF3ED</color>
+    <color name="soft_notification">#F8EDE8</color>
+
+    <color name="accent_today">#D4A373</color>
+
 </resources>

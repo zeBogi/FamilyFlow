@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="DashboardCardStyle">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">60dp</item>
+        <item name="android:background">@android:color/white</item>
+        <item name="android:padding">12dp</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:layout_marginBottom">8dp</item>
+        <item name="android:gravity">center_vertical</item>
+    </style>
+
+    <style name="IconStyle">
+        <item name="android:textSize">20sp</item>
+        <item name="android:layout_marginEnd">12dp</item>
+    </style>
+
+    <style name="TextStyle">
+        <item name="android:textSize">16sp</item>
+    </style>
+
+</resources>
