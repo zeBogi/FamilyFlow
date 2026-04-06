@@ -290,6 +290,13 @@ class AddEventActivity : AppCompatActivity() {
                     }
             }
         }
+        val tvTitle = findViewById<TextView>(R.id.tvAddEventTitle)
+
+        if (eventId != null) {
+            tvTitle.text = "Esemény szerkesztése"
+        } else {
+            tvTitle.text = "Új esemény"
+        }
     }
 
     private fun updateExistingEvent(

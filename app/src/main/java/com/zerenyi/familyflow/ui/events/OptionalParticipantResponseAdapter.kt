@@ -1,7 +1,6 @@
 package com.zerenyi.familyflow.ui.events
 
 import android.content.Context
-import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -61,15 +60,17 @@ class OptionalParticipantResponseAdapter(
             when (currentResponse) {
                 "accepted" -> {
                     tvOtherResponse.text = "✓"
-                    tvOtherResponse.setTextColor(Color.parseColor("#2E7D32"))
+                    tvOtherResponse.setBackgroundResource(R.drawable.bg_response_accept)
                 }
+
                 "declined" -> {
                     tvOtherResponse.text = "X"
-                    tvOtherResponse.setTextColor(Color.parseColor("#C62828"))
+                    tvOtherResponse.setBackgroundResource(R.drawable.bg_response_decline)
                 }
+
                 else -> {
                     tvOtherResponse.text = "?"
-                    tvOtherResponse.setTextColor(Color.parseColor("#F9A825"))
+                    tvOtherResponse.setBackgroundResource(R.drawable.bg_response_unknown)
                 }
             }
         }
@@ -83,24 +84,14 @@ class OptionalParticipantResponseAdapter(
         btnDeclined: TextView,
         currentResponse: String?
     ) {
-        resetButton(btnUnknown)
-        resetButton(btnAccepted)
-        resetButton(btnDeclined)
+        btnUnknown.alpha = 0.45f
+        btnAccepted.alpha = 0.45f
+        btnDeclined.alpha = 0.45f
 
         when (currentResponse) {
-            "accepted" -> highlightButton(btnAccepted, "#2E7D32")
-            "declined" -> highlightButton(btnDeclined, "#C62828")
-            else -> highlightButton(btnUnknown, "#F9A825")
+            "accepted" -> btnAccepted.alpha = 1.0f
+            "declined" -> btnDeclined.alpha = 1.0f
+            else -> btnUnknown.alpha = 1.0f
         }
-    }
-
-    private fun resetButton(view: TextView) {
-        view.setBackgroundColor(Color.TRANSPARENT)
-        view.setTextColor(Color.DKGRAY)
-    }
-
-    private fun highlightButton(view: TextView, colorHex: String) {
-        view.setBackgroundColor(Color.parseColor(colorHex))
-        view.setTextColor(Color.WHITE)
     }
 }
