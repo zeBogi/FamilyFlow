@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
+import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.zerenyi.familyflow.R
@@ -19,6 +20,8 @@ class AddProfileActivity : AppCompatActivity() {
     private lateinit var etFavorites: EditText
     private lateinit var etNote: EditText
     private lateinit var btnSave: Button
+    private lateinit var tvAddProfileTitle: TextView
+    private lateinit var tvAddProfileSubtitle: TextView
 
     private var profileId: String? = null
     private lateinit var type: String
@@ -36,10 +39,13 @@ class AddProfileActivity : AppCompatActivity() {
         etFavorites = findViewById(R.id.etFavorites)
         etNote = findViewById(R.id.etNote)
         btnSave = findViewById(R.id.btnSave)
+        tvAddProfileTitle = findViewById(R.id.tvAddProfileTitle)
+        tvAddProfileSubtitle = findViewById(R.id.tvAddProfileSubtitle)
 
         type = intent.getStringExtra("type") ?: "child"
         profileId = intent.getStringExtra("profileId")
 
+        setupHeaderTexts()
         setupFieldsByType()
 
         val existingName = intent.getStringExtra("name")
@@ -58,6 +64,27 @@ class AddProfileActivity : AppCompatActivity() {
 
         btnSave.setOnClickListener {
             saveProfile()
+        }
+    }
+
+    private fun setupHeaderTexts() {
+        val isEditing = profileId != null
+
+        val typeText = when (type) {
+            "animal" -> "állat"
+            else -> "profil"
+        }
+
+        tvAddProfileTitle.text = if (isEditing) {
+            "Profil szerkesztése"
+        } else {
+            "Új profil"
+        }
+
+        tvAddProfileSubtitle.text = if (isEditing) {
+            "Módosítsd a $typeText adatait"
+        } else {
+            "Add meg a $typeText adatait"
         }
     }
 

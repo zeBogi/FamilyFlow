@@ -17,7 +17,7 @@
 
     <!-- Dashboardhoz illesztett színnevek -->
     <!-- Értesítés -->
-    <color name="primary_purple">#F08A66</color>
+    <color name="primary_purple">#E29578</color>
     <color name="soft_purple">#FDEDE7</color>
 
     <!-- Saját esemény -->
@@ -31,12 +31,14 @@
     <!-- Opcionális, ha később közvetlenül is használnád -->
     <color name="personal_event">#8ECAE6</color>
     <color name="family_event">#95AD95</color>
-    <color name="notification_event">#E29578</color>
+    <color name="notification_event">@color/accent_today</color>
 
     <color name="soft_personal">#E3F2F9</color>
     <color name="soft_family">#EDF3ED</color>
     <color name="soft_notification">#F8EDE8</color>
 
     <color name="accent_today">#D4A373</color>
+    <color name="fab_purple">#8B7FE8</color>
+    <color name="fab_orange">#F08A66</color>
 
 </resources>

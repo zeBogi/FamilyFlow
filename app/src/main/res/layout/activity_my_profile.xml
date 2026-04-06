@@ -1,70 +1,97 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@color/background">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="24dp">
+        android:padding="16dp">
 
-        <TextView
-            android:id="@+id/tvMyName"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Név"
-            android:textSize="28sp"
-            android:textStyle="bold"
-            android:layout_marginTop="40dp"
-            android:layout_marginBottom="24dp" />
-
-        <TextView
-            android:id="@+id/tvMyType"
+        <!-- FEJLÉC -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Szerepkör:"
-            android:textSize="18sp"
-            android:layout_marginBottom="12dp" />
+            android:layout_marginBottom="12dp"
+            android:background="@android:color/white"
+            android:orientation="vertical"
+            android:padding="16dp">
 
-        <TextView
-            android:id="@+id/tvMyBirthDate"
+            <TextView
+                android:id="@+id/tvMyName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Név"
+                android:textColor="@color/text_primary"
+                android:textSize="28sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvMyType"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Gyermek"
+                android:textColor="@color/text_secondary"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- ADATOK -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Születési dátum:"
-            android:textSize="16sp"
-            android:layout_marginBottom="12dp" />
+            android:layout_marginBottom="12dp"
+            android:background="@android:color/white"
+            android:orientation="vertical"
+            android:padding="16dp">
 
-        <TextView
-            android:id="@+id/tvMySchoolOrWork"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Iskola / munkahely:"
-            android:textSize="16sp"
-            android:layout_marginBottom="12dp" />
+            <TextView
+                android:id="@+id/tvMyBirthDate"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Születési dátum: -"
+                android:textColor="@color/text_primary"
+                android:textSize="16sp"
+                android:layout_marginBottom="14dp" />
 
-        <TextView
-            android:id="@+id/tvMyFavorites"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Kedvencek:"
-            android:textSize="16sp"
-            android:layout_marginBottom="12dp" />
+            <TextView
+                android:id="@+id/tvMySchoolOrWork"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Iskola / munkahely: -"
+                android:textColor="@color/text_primary"
+                android:textSize="16sp"
+                android:layout_marginBottom="14dp" />
 
-        <TextView
-            android:id="@+id/tvMyNote"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Megjegyzés:"
-            android:textSize="16sp"
-            android:layout_marginBottom="12dp" />
+            <TextView
+                android:id="@+id/tvMyFavorites"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Kedvencek: -"
+                android:textColor="@color/text_primary"
+                android:textSize="16sp"
+                android:layout_marginBottom="14dp" />
+
+            <TextView
+                android:id="@+id/tvMyNote"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Megjegyzés: -"
+                android:textColor="@color/text_primary"
+                android:textSize="16sp" />
+        </LinearLayout>
 
         <Button
             android:id="@+id/btnEditMyProfile"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="Szerkesztés" />
+            android:background="@drawable/btn_primary"
+            android:text="Szerkesztés"
+            android:textColor="@android:color/white"
+            android:textStyle="bold" />
 
     </LinearLayout>
 </ScrollView>

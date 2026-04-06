@@ -84,7 +84,7 @@ class MyProfileActivity : AppCompatActivity() {
                         val note = profileDoc.getString("note") ?: ""
 
                         tvName.text = name
-                        tvType.text = "Szerepkör: ${typeToHungarian(type)}"
+                        tvType.text = typeToHungarian(type)
                         tvBirthDate.text = "Születési dátum: $birthDate"
                         tvSchoolOrWork.text = "Iskola / munkahely: $schoolOrWork"
                         tvFavorites.text = "Kedvencek: $favorites"

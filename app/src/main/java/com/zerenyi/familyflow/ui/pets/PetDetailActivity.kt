@@ -36,7 +36,6 @@ class PetDetailActivity : AppCompatActivity() {
         val tvBirthDate = findViewById<TextView>(R.id.tvBirthDate)
         val tvNote = findViewById<TextView>(R.id.tvNote)
 
-        // 🔥 ADATOK ÁTVÉTELE ITT (HELYES)
         profileId = intent.getStringExtra("profileId") ?: ""
         familyId = intent.getStringExtra("familyId") ?: ""
         name = intent.getStringExtra("name") ?: ""
@@ -46,31 +45,24 @@ class PetDetailActivity : AppCompatActivity() {
         birthDate = intent.getStringExtra("birthDate") ?: ""
         note = intent.getStringExtra("note") ?: ""
 
-        // 🔥 UI KITÖLTÉS
         tvName.text = name
-        tvType.text = "Típus: $type"
-
+        tvType.text = "Állat"
         tvBreed.text = "Fajta: $breed"
         tvBirthDate.text = "Születési dátum: $birthDate"
         tvNote.text = "Megjegyzés: $note"
 
-        // ✏️ SZERKESZTÉS
         btnEdit.setOnClickListener {
             val intent = Intent(this, AddProfileActivity::class.java)
-
             intent.putExtra("profileId", profileId)
             intent.putExtra("name", name)
             intent.putExtra("type", type)
             intent.putExtra("familyId", familyId)
-
             intent.putExtra("breed", breed)
             intent.putExtra("birthDate", birthDate)
             intent.putExtra("note", note)
-
             startActivity(intent)
         }
 
-        // 🗑 TÖRLÉS
         btnDelete.setOnClickListener {
             repository.deleteProfile(familyId, profileId) {
                 Toast.makeText(this, "Törölve", Toast.LENGTH_SHORT).show()
