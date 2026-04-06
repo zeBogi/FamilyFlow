@@ -15,32 +15,28 @@ class FamilyMembersAdapter(
 ) : ArrayAdapter<String>(context, 0, members) {
 
     override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
-
         val view = convertView ?: LayoutInflater.from(context)
             .inflate(R.layout.item_member, parent, false)
 
         val nameText = view.findViewById<TextView>(R.id.tvName)
         val initialsText = view.findViewById<TextView>(R.id.tvInitials)
         val profileImage = view.findViewById<ImageView>(R.id.imgProfile)
+        val roleText = view.findViewById<TextView>(R.id.tvRole)
 
         val fullName = members[position]
-
         val name = fullName.substringBefore("(").trim()
         val role = fullName.substringAfter("(").replace(")", "")
 
         nameText.text = name
-
-        val roleText = view.findViewById<TextView>(R.id.tvRole)
         roleText.text = role
 
-        // monogram generálás
         val initials = name.split(" ")
+            .filter { it.isNotBlank() }
             .map { it.first() }
             .joinToString("")
 
         initialsText.text = initials
 
-        // ha később lesz kép, itt jelenítjük meg
         profileImage.visibility = View.GONE
 
         return view

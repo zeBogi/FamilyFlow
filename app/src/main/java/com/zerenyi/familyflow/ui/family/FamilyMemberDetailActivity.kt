@@ -89,7 +89,7 @@ class FamilyMemberDetailActivity : AppCompatActivity() {
                 loadedNote = profileDoc.getString("note") ?: ""
 
                 tvName.text = loadedName
-                tvType.text = "Típus: ${typeToHungarian(loadedType, loadedUserId)}"
+                tvType.text = typeToHungarian(loadedType, loadedUserId)
                 tvBirthDate.text = "Születési dátum: $loadedBirthDate"
                 tvSchoolOrWork.text = "Iskola / munkahely: $loadedSchoolOrWork"
                 tvFavorites.text = "Kedvencek: $loadedFavorites"

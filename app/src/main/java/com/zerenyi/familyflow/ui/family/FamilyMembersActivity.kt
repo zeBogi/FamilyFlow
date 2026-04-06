@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.widget.ListView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.zerenyi.familyflow.R
@@ -27,8 +28,7 @@ class FamilyMembersActivity : AppCompatActivity() {
 
         listMembers = findViewById(R.id.listMembers)
 
-        val fab = findViewById<com.google.android.material.floatingactionbutton.FloatingActionButton>(R.id.fabAddChild)
-
+        val fab = findViewById<FloatingActionButton>(R.id.fabAddChild)
         fab.setOnClickListener {
             if (familyId.isNotEmpty()) {
                 val intent = Intent(this, AddProfileActivity::class.java)
@@ -55,13 +55,11 @@ class FamilyMembersActivity : AppCompatActivity() {
             .document(userId)
             .get()
             .addOnSuccessListener { userDoc ->
-
                 familyId = userDoc.getString("familyId") ?: ""
 
                 if (familyId.isEmpty()) return@addOnSuccessListener
 
                 profileRepository.getProfiles(familyId) { profiles ->
-
                     val members = profiles.filter {
                         it.type == "parent" || it.type == "grandparent" || it.type == "child"
                     }
