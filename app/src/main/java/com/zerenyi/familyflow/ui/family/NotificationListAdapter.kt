@@ -84,9 +84,9 @@ class NotificationListAdapter(
             tvTitle.setTypeface(null, Typeface.NORMAL)
             tvMessage.setTypeface(null, Typeface.NORMAL)
 
-            tvTitle.alpha = 0.60f
-            tvMessage.alpha = 0.60f
-            tvDate.alpha = 0.60f
+            tvTitle.alpha = 0.65f
+            tvMessage.alpha = 0.65f
+            tvDate.alpha = 0.65f
         } else {
             tvTitle.setTypeface(null, Typeface.BOLD)
             tvMessage.setTypeface(null, Typeface.NORMAL)

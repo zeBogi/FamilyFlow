@@ -48,6 +48,9 @@ class NotificationsActivity : AppCompatActivity() {
 
             btnMarkAllAsRead.isEnabled = hasUnread
             btnDeleteReadNotifications.isEnabled = hasRead
+
+            btnMarkAllAsRead.alpha = if (hasUnread) 1.0f else 0.55f
+            btnDeleteReadNotifications.alpha = if (hasRead) 1.0f else 0.55f
         }
 
         btnMarkAllAsRead.setOnClickListener {

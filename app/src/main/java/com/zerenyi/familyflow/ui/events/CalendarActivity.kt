@@ -257,16 +257,19 @@ class CalendarActivity : AppCompatActivity() {
 
         var downX = 0f
         var downY = 0f
+        var downRawY = 0f
 
-        var isLongPressTriggered = false
-        var longPressCancelledForThisTouch = false
+        var isPointerDown = false
+        var hasMoved = false
+        var longPressTriggered = false
 
         val longPressRunnable = Runnable {
             if (!isWeekView) return@Runnable
-            if (isLongPressTriggered) return@Runnable
-            if (longPressCancelledForThisTouch) return@Runnable
+            if (!isPointerDown) return@Runnable
+            if (hasMoved) return@Runnable
+            if (longPressTriggered) return@Runnable
 
-            isLongPressTriggered = true
+            longPressTriggered = true
 
             val startTime = calculateTimeFromTimelineY(downY)
             val endTime = addHoursToTime(startTime, 1)
@@ -278,39 +281,46 @@ class CalendarActivity : AppCompatActivity() {
             )
         }
 
-        layoutTimelineGrid.setOnTouchListener { _, event ->
-
+        scrollDayTimeline.setOnTouchListener { _, event ->
             when (event.actionMasked) {
-
                 MotionEvent.ACTION_DOWN -> {
-                    downX = event.x
-                    downY = event.y
+                    isPointerDown = true
+                    hasMoved = false
+                    longPressTriggered = false
 
-                    isLongPressTriggered = false
-                    longPressCancelledForThisTouch = false
+                    downX = event.x
+                    downY = event.y + scrollDayTimeline.scrollY
+                    downRawY = event.rawY
 
                     handler.removeCallbacks(longPressRunnable)
                     handler.postDelayed(longPressRunnable, longPressDelay)
+
+                    false
                 }
 
                 MotionEvent.ACTION_MOVE -> {
-                    val dx = kotlin.math.abs(event.x - downX)
-                    val dy = kotlin.math.abs(event.y - downY)
+                    val dx = abs(event.x - downX)
+                    val dy = abs(event.rawY - downRawY)
 
-                    // 👉 HA egyszer scroll történt → teljes tiltás
                     if (dx > touchSlop || dy > touchSlop) {
-                        longPressCancelledForThisTouch = true
+                        hasMoved = true
                         handler.removeCallbacks(longPressRunnable)
                     }
+
+                    false
                 }
 
                 MotionEvent.ACTION_UP,
                 MotionEvent.ACTION_CANCEL -> {
+                    isPointerDown = false
+                    hasMoved = false
                     handler.removeCallbacks(longPressRunnable)
-                }
-            }
 
-            false
+                    false
+                }
+
+                else -> false
+            }
         }
     }
 
