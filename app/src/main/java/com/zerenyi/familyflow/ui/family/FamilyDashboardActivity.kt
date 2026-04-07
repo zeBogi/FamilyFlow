@@ -189,25 +189,25 @@ class FamilyDashboardActivity : AppCompatActivity() {
     private fun selectMyNextEvent(events: List<Event>, myProfileId: String?): Event? {
         if (myProfileId.isNullOrBlank()) return null
 
-        val myEvents = events.filter { event ->
-            event.requiredParticipants.contains(myProfileId) ||
-                    event.optionalParticipants.contains(myProfileId)
+        val myOnlyEvents = events.filter { event ->
+            val allParticipants = (event.requiredParticipants + event.optionalParticipants).distinct()
+            allParticipants.contains(myProfileId) && allParticipants.size == 1
         }
 
-        return myEvents.minByOrNull { eventSortValue(it) }
+        return myOnlyEvents.minByOrNull { eventSortValue(it) }
     }
 
     private fun selectFamilyNextEvent(events: List<Event>, myProfileId: String?): Event? {
-        val familyOnlyEvents = if (myProfileId.isNullOrBlank()) {
-            events
-        } else {
-            events.filterNot { event ->
-                event.requiredParticipants.contains(myProfileId) ||
-                        event.optionalParticipants.contains(myProfileId)
+        val familyEvents = events.filter { event ->
+            val allParticipants = (event.requiredParticipants + event.optionalParticipants).distinct()
+
+            when {
+                myProfileId.isNullOrBlank() -> allParticipants.size >= 2
+                else -> allParticipants.contains(myProfileId) && allParticipants.size >= 2
             }
         }
 
-        return familyOnlyEvents.minByOrNull { eventSortValue(it) }
+        return familyEvents.minByOrNull { eventSortValue(it) }
     }
 
     private fun eventSortValue(event: Event): Int {

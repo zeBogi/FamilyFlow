@@ -2,9 +2,9 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@color/soft_purple"
+    android:background="@drawable/bg_member_item"
     android:gravity="center_vertical"
-    android:minHeight="56dp"
+    android:minHeight="64dp"
     android:orientation="horizontal"
     android:paddingHorizontal="12dp"
     android:paddingVertical="10dp">
@@ -19,6 +19,7 @@
         android:textSize="16sp"
         android:textStyle="bold" />
 
+    <!-- SAJÁT GOMBOK -->
     <LinearLayout
         android:id="@+id/layoutMyResponseButtons"
         android:layout_width="wrap_content"
@@ -28,50 +29,28 @@
 
         <TextView
             android:id="@+id/btnUnknown"
-            android:layout_width="38dp"
-            android:layout_height="38dp"
-            android:layout_marginStart="6dp"
-            android:background="@drawable/bg_response_unknown"
-            android:gravity="center"
+            style="@style/ResponseButtonStyle"
             android:text="?"
-            android:textColor="@android:color/white"
-            android:textSize="18sp"
-            android:textStyle="bold" />
+            android:background="@drawable/bg_response_neutral" />
 
         <TextView
             android:id="@+id/btnAccepted"
-            android:layout_width="38dp"
-            android:layout_height="38dp"
-            android:layout_marginStart="6dp"
-            android:background="@drawable/bg_response_accept"
-            android:gravity="center"
+            style="@style/ResponseButtonStyle"
             android:text="✓"
-            android:textColor="@android:color/white"
-            android:textSize="18sp"
-            android:textStyle="bold" />
+            android:background="@drawable/bg_response_positive" />
 
         <TextView
             android:id="@+id/btnDeclined"
-            android:layout_width="38dp"
-            android:layout_height="38dp"
-            android:layout_marginStart="6dp"
-            android:background="@drawable/bg_response_decline"
-            android:gravity="center"
+            style="@style/ResponseButtonStyle"
             android:text="X"
-            android:textColor="@android:color/white"
-            android:textSize="18sp"
-            android:textStyle="bold" />
+            android:background="@drawable/bg_response_negative" />
     </LinearLayout>
 
+    <!-- MÁSOK válasza -->
     <TextView
         android:id="@+id/tvOtherResponse"
-        android:layout_width="38dp"
-        android:layout_height="38dp"
-        android:gravity="center"
+        style="@style/ResponseButtonStyle"
         android:text="?"
-        android:textColor="@android:color/white"
-        android:textSize="18sp"
-        android:textStyle="bold"
         android:visibility="gone" />
 
 </LinearLayout>

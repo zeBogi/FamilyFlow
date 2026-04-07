@@ -2,7 +2,7 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background">
+    android:background="@color/app_bg">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -12,19 +12,15 @@
 
         <!-- FEJLÉC -->
         <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            style="@style/AuthCardStyle"
             android:layout_marginTop="24dp"
-            android:layout_marginBottom="12dp"
-            android:background="@android:color/white"
-            android:orientation="vertical"
-            android:padding="20dp">
+            android:layout_marginBottom="12dp">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Regisztráció"
-                android:textColor="@color/text_primary"
+                android:textColor="@color/navy_primary"
                 android:textSize="30sp"
                 android:textStyle="bold" />
 
@@ -39,16 +35,13 @@
 
         <!-- FORM -->
         <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@android:color/white"
-            android:orientation="vertical"
-            android:padding="20dp">
+            style="@style/AuthCardStyle">
 
             <EditText
                 android:id="@+id/etName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:backgroundTint="@color/brown_soft"
                 android:hint="Név"
                 android:textColor="@color/text_primary"
                 android:textColorHint="@color/text_secondary" />
@@ -58,6 +51,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
+                android:backgroundTint="@color/brown_soft"
                 android:hint="Email"
                 android:inputType="textEmailAddress"
                 android:textColor="@color/text_primary"
@@ -68,6 +62,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
+                android:backgroundTint="@color/brown_soft"
                 android:hint="Jelszó"
                 android:inputType="textPassword"
                 android:textColor="@color/text_primary"
@@ -76,18 +71,20 @@
             <Spinner
                 android:id="@+id/spRole"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="52dp"
                 android:layout_marginTop="20dp"
                 android:background="@drawable/btn_secondary"
-                android:padding="10dp" />
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp" />
 
             <Button
                 android:id="@+id/btnRegister"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="52dp"
                 android:layout_marginTop="24dp"
                 android:background="@drawable/btn_primary"
                 android:text="Regisztráció"
+                android:textAllCaps="false"
                 android:textColor="@android:color/white"
                 android:textStyle="bold" />
         </LinearLayout>

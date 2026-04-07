@@ -2,7 +2,7 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background">
+    android:background="@color/app_bg">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -12,18 +12,14 @@
 
         <!-- FEJLÉC -->
         <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            android:background="@android:color/white"
-            android:orientation="vertical"
-            android:padding="16dp">
+            style="@style/AuthCardStyle"
+            android:layout_marginBottom="12dp">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Profil szerkesztése"
-                android:textColor="@color/text_primary"
+                android:textColor="@color/navy_primary"
                 android:textSize="28sp"
                 android:textStyle="bold" />
 
@@ -38,16 +34,13 @@
 
         <!-- ADATOK -->
         <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@android:color/white"
-            android:orientation="vertical"
-            android:padding="16dp">
+            style="@style/AuthCardStyle">
 
             <EditText
                 android:id="@+id/etMyBirthDate"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:backgroundTint="@color/brown_soft"
                 android:hint="Születési dátum"
                 android:textColor="@color/text_primary"
                 android:textColorHint="@color/text_secondary" />
@@ -57,6 +50,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
+                android:backgroundTint="@color/brown_soft"
                 android:hint="Iskola / munkahely"
                 android:textColor="@color/text_primary"
                 android:textColorHint="@color/text_secondary" />
@@ -66,6 +60,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
+                android:backgroundTint="@color/brown_soft"
                 android:hint="Kedvencek"
                 android:textColor="@color/text_primary"
                 android:textColorHint="@color/text_secondary" />
@@ -75,6 +70,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
+                android:backgroundTint="@color/brown_soft"
                 android:hint="Megjegyzés"
                 android:textColor="@color/text_primary"
                 android:textColorHint="@color/text_secondary" />
@@ -82,10 +78,12 @@
             <Button
                 android:id="@+id/btnSaveMyProfile"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="52dp"
                 android:layout_marginTop="20dp"
                 android:background="@drawable/btn_primary"
+                android:backgroundTint="@null"
                 android:text="Mentés"
+                android:textAllCaps="false"
                 android:textColor="@android:color/white"
                 android:textStyle="bold" />
 

@@ -5,18 +5,15 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background">
+    android:background="@color/app_bg">
 
     <LinearLayout
         android:id="@+id/headerContainer"
+        style="@style/AuthCardStyle"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
         android:layout_marginTop="16dp"
         android:layout_marginEnd="16dp"
-        android:background="@android:color/white"
-        android:orientation="vertical"
-        android:padding="16dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
@@ -26,7 +23,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Háziállatok"
-            android:textColor="@color/text_primary"
+            android:textColor="@color/navy_primary"
             android:textSize="28sp"
             android:textStyle="bold" />
 
@@ -65,9 +62,9 @@
         android:layout_margin="20dp"
         android:contentDescription="Háziállat hozzáadása"
         android:src="@android:drawable/ic_input_add"
-        app:backgroundTint="@color/primary_purple"
-        app:tint="@android:color/white"
+        app:backgroundTint="@color/accent_warm"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+        app:layout_constraintEnd_toEndOf="parent"
+        app:tint="@android:color/white" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

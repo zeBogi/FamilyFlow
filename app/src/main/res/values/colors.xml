@@ -1,56 +1,115 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <!-- Régi színek, hogy a meglévő képernyők se törjenek el -->
-    <color name="purple_200">#BB86FC</color>
-    <color name="purple_500">#8B7FE8</color>
-    <color name="purple_700">#6C63B8</color>
-    <color name="teal_200">#79C88A</color>
-    <color name="teal_700">#5FA86E</color>
+    <!-- Alapszínek -->
     <color name="black">#000000</color>
     <color name="white">#FFFFFF</color>
 
-    <!-- Háttér és szövegek -->
-    <color name="background">#F8F9FA</color>
-    <color name="text_primary">#343A40</color>
-    <color name="text_secondary">#6C757D</color>
+    <!-- =========================
+         VÉGLEGES BRAND PALETTA
+         ========================= -->
 
-    <!-- Dashboardhoz illesztett színnevek -->
-    <!-- Értesítés -->
-    <color name="primary_purple">#E29578</color>
-    <color name="soft_purple">#FDEDE7</color>
+    <!-- Fő brand színek -->
+    <color name="navy_primary">#1F2A44</color>
+    <color name="navy_deep">#172033</color>
 
-    <!-- Saját esemény -->
-    <color name="primary_green">#FCBFDC7C</color>
-    <color name="soft_green">#EAF7EC</color>
+    <color name="brown_primary">#6A4B3A</color>
+    <color name="brown_soft">#8A6A57</color>
 
-    <!-- Családi esemény -->
-    <color name="primary_blue">#70CBF8</color>
-    <color name="soft_blue">#EAF4FA</color>
+    <color name="accent_warm">#C96F4A</color>
+    <color name="accent_warm_dark">#A95736</color>
+    <color name="accent_soft">#E8B89F</color>
 
-    <!-- Opcionális, ha később közvetlenül is használnád -->
-    <color name="personal_event">#8ECAE6</color>
-    <color name="family_event">#95AD95</color>
-    <color name="notification_event">@color/accent_today</color>
+    <color name="beige_light">#F6F1EB</color>
+    <color name="beige_soft">#EFE6DC</color>
+    <color name="beige_card">#FBF8F4</color>
+    <color name="beige_text">#F4E7DC</color>
 
-    <color name="soft_personal">#E3F2F9</color>
-    <color name="soft_family">#EDF3ED</color>
-    <color name="soft_notification">#F8EDE8</color>
+    <!-- Szövegek -->
+    <color name="text_primary">@color/navy_primary</color>
+    <color name="text_secondary">#7A6A5D</color>
+    <color name="text_on_dark">@color/white</color>
 
-    <color name="accent_today">#D4A373</color>
-    <color name="fab_purple">#8B7FE8</color>
-    <color name="fab_orange">#F08A66</color>
+    <!-- Ikonok -->
+    <color name="icon_primary">@color/navy_primary</color>
+    <color name="icon_secondary">@color/brown_primary</color>
+    <color name="icon_accent">@color/accent_warm</color>
 
-    <color name="event_purple_dark">#7B61C9</color>
-    <color name="event_purple_light">#CDBFF6</color>
-    <color name="event_text_dark">#2F2F2F</color>
+    <!-- Háttér / felületek -->
+    <color name="app_bg">@color/beige_light</color>
+    <color name="surface_primary">@color/beige_card</color>
+    <color name="surface_secondary">@color/beige_soft</color>
+    <color name="surface_accent">@color/accent_soft</color>
 
-    <color name="brand_orange">#D46A3A</color>
-    <color name="brand_orange_light">#E8A07C</color>
+    <!-- Keretek / elválasztók -->
+    <color name="border_soft">#E6DBCF</color>
+    <color name="divider_soft">#ECE3DA</color>
 
-    <color name="brand_navy">#1F2A44</color>
-    <color name="brand_brown">#5A3E2B</color>
+    <!-- Dashboard -->
+    <color name="dashboard_header_bg">@color/surface_primary</color>
+    <color name="dashboard_notification_bg">@color/accent_soft</color>
+    <color name="dashboard_card_bg">@color/surface_primary</color>
+    <color name="dashboard_card_alt_bg">@color/surface_secondary</color>
+    <color name="dashboard_my_event_bg">@color/navy_primary</color>
+    <color name="dashboard_family_event_bg">#E3C3AF</color>
 
-    <color name="background_main">#F6F1EB</color>
+    <!-- Extra UI színek -->
+    <color name="card_beige">#DFC1AD</color>
+    <color name="notification_strong">#F09865</color>
+    <color name="notification_strong_text">@color/navy_primary</color>
+
+    <!-- =========================
+         KOMPATIBILITÁSI ALIASOK
+         =========================
+         Ezek maradjanak bent addig,
+         amíg biztos nem vagy benne,
+         hogy sehol nincs már rájuk hivatkozás.
+         ========================= -->
+
+    <!-- Régi általános nevek -->
+    <color name="background">@color/app_bg</color>
+    <color name="background_main">@color/app_bg</color>
+
+    <!-- Régi brand nevek -->
+    <color name="brand_navy">@color/navy_primary</color>
+    <color name="brand_brown">@color/brown_primary</color>
+    <color name="brand_orange">@color/accent_warm</color>
+    <color name="brand_orange_light">@color/accent_soft</color>
+
+    <!-- Régi dashboard / feature nevek -->
+    <color name="primary_purple">@color/navy_primary</color>
+    <color name="soft_purple">@color/accent_soft</color>
+
+    <color name="primary_green">@color/brown_soft</color>
+    <color name="soft_green">@color/surface_secondary</color>
+
+    <color name="primary_blue">@color/navy_primary</color>
+    <color name="soft_blue">@color/beige_soft</color>
+
+    <color name="personal_event">@color/dashboard_my_event_bg</color>
+    <color name="family_event">@color/dashboard_family_event_bg</color>
+    <color name="notification_event">@color/dashboard_notification_bg</color>
+
+    <color name="soft_personal">@color/navy_primary</color>
+    <color name="soft_family">@color/dashboard_family_event_bg</color>
+    <color name="soft_notification">@color/accent_soft</color>
+
+    <color name="accent_today">@color/accent_warm</color>
+    <color name="fab_purple">@color/navy_primary</color>
+    <color name="fab_orange">@color/accent_warm</color>
+
+    <color name="event_purple_dark">@color/navy_primary</color>
+    <color name="event_purple_light">@color/dashboard_family_event_bg</color>
+    <color name="event_text_dark">@color/text_primary</color>
+
+    <!-- Android sablonból maradt nevek -->
+    <color name="purple_200">@color/accent_soft</color>
+    <color name="purple_500">@color/navy_primary</color>
+    <color name="purple_700">@color/navy_deep</color>
+
+    <color name="teal_200">@color/accent_soft</color>
+    <color name="teal_700">@color/brown_soft</color>
+
+    <color name="family_card_strong">#B88E73</color>
 
 </resources>

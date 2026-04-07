@@ -3,21 +3,34 @@
 
     <style name="DashboardCardStyle">
         <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">60dp</item>
-        <item name="android:background">@android:color/white</item>
-        <item name="android:padding">12dp</item>
         <item name="android:orientation">horizontal</item>
-        <item name="android:layout_marginBottom">8dp</item>
         <item name="android:gravity">center_vertical</item>
-    </style>
-
-    <style name="IconStyle">
-        <item name="android:textSize">20sp</item>
-        <item name="android:layout_marginEnd">12dp</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">14dp</item>
+        <item name="android:background">@drawable/bg_dashboard_card</item>
     </style>
 
     <style name="TextStyle">
+        <item name="android:textColor">@color/text_primary</item>
         <item name="android:textSize">16sp</item>
+    </style>
+
+    <style name="AuthCardStyle">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:padding">20dp</item>
+        <item name="android:background">@drawable/bg_auth_card</item>
+    </style>
+
+    <style name="ResponseButtonStyle">
+        <item name="android:layout_width">36dp</item>
+        <item name="android:layout_height">36dp</item>
+        <item name="android:layout_marginStart">6dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">@android:color/white</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
     </style>
 
 </resources>

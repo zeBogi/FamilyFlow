@@ -3,24 +3,20 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@color/background"
+    android:background="@color/app_bg"
     android:padding="16dp">
 
     <!-- FEJLÉC -->
     <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
-        android:background="@android:color/white"
-        android:orientation="vertical"
-        android:padding="16dp">
+        style="@style/AuthCardStyle"
+        android:layout_marginBottom="12dp">
 
         <TextView
             android:id="@+id/tvNotificationsTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Értesítések"
-            android:textColor="@color/text_primary"
+            android:textColor="@color/navy_primary"
             android:textSize="28sp"
             android:textStyle="bold" />
 
@@ -35,30 +31,30 @@
 
     <!-- MŰVELETEK -->
     <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
-        android:background="@android:color/white"
-        android:orientation="vertical"
-        android:padding="16dp">
+        style="@style/AuthCardStyle"
+        android:layout_marginBottom="12dp">
 
         <Button
             android:id="@+id/btnMarkAllAsRead"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="52dp"
             android:background="@drawable/btn_primary"
+            android:backgroundTint="@null"
             android:text="Összes olvasottnak jelölése"
+            android:textAllCaps="false"
             android:textColor="@android:color/white"
             android:textStyle="bold" />
 
-        <Button
+        <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnDeleteReadNotifications"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="52dp"
             android:layout_marginTop="12dp"
             android:background="@drawable/btn_secondary"
+            android:backgroundTint="@null"
             android:text="Elolvasott értesítések törlése"
-            android:textColor="@color/primary_purple"
+            android:textAllCaps="false"
+            android:textColor="@color/navy_primary"
             android:textStyle="bold" />
     </LinearLayout>
 

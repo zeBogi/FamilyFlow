@@ -31,12 +31,14 @@ class CalendarDayEventsAdapter(
         when (event.status) {
             "pending" -> {
                 tvEventStatus.text = "Jóváhagyásra vár"
+                tvEventStatus.setTextColor(context.getColor(R.color.accent_warm_dark))
                 tvEventTitle.alpha = 0.5f
                 tvEventStatus.alpha = 0.5f
             }
 
             "rejected" -> {
                 tvEventStatus.text = "Elutasított"
+                tvEventStatus.setTextColor(context.getColor(R.color.text_secondary))
                 tvEventTitle.alpha = 0.6f
                 tvEventStatus.alpha = 0.6f
                 tvEventTitle.paintFlags =
@@ -45,6 +47,7 @@ class CalendarDayEventsAdapter(
 
             else -> {
                 tvEventStatus.text = "Jóváhagyott"
+                tvEventStatus.setTextColor(context.getColor(R.color.brown_primary))
                 tvEventTitle.alpha = 1.0f
                 tvEventStatus.alpha = 1.0f
             }

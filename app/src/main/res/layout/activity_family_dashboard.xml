@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background_main"
+    android:background="@color/app_bg"
     android:orientation="vertical"
     android:padding="12dp">
 
@@ -12,7 +12,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="10dp"
-        android:background="@android:color/white"
+        android:background="@color/dashboard_header_bg"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:padding="14dp">
@@ -27,7 +27,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="FamilyFlow"
-                android:textColor="@color/brand_navy"
+                android:textColor="@color/navy_primary"
                 android:textSize="12sp"
                 android:textStyle="bold" />
 
@@ -65,7 +65,7 @@
                     android:contentDescription="Meghívókód másolása"
                     android:padding="4dp"
                     android:src="@drawable/baseline_content_copy_24"
-                    app:tint="@color/brand_brown" />
+                    app:tint="@color/brown_primary" />
             </LinearLayout>
         </LinearLayout>
 
@@ -77,7 +77,7 @@
             android:contentDescription="Kijelentkezés"
             android:padding="8dp"
             android:src="@drawable/baseline_logout_24"
-            app:tint="@color/brand_navy" />
+            app:tint="@color/navy_primary" />
     </LinearLayout>
 
     <!-- ÉRTESÍTÉSEK -->
@@ -85,7 +85,7 @@
         android:id="@+id/cardNotifications"
         android:layout_width="match_parent"
         android:layout_height="58dp"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="14dp"
         android:background="@drawable/bg_card_notifications"
         android:gravity="center_vertical"
         android:orientation="horizontal"
@@ -97,14 +97,15 @@
             android:layout_marginEnd="10dp"
             android:contentDescription="Értesítések"
             android:src="@android:drawable/ic_dialog_info"
-            app:tint="@color/brand_navy" />
+            app:tint="@color/navy_primary" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Értesítések"
-            android:textColor="@color/brand_navy"
-            android:textSize="12sp" />
+            android:textColor="@color/navy_primary"
+            android:textSize="12sp"
+            android:textStyle="bold" />
 
         <TextView
             android:id="@+id/tvNotificationCount"
@@ -112,7 +113,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             android:text="9 új"
-            android:textColor="@color/brand_navy"
+            android:textColor="@color/navy_primary"
             android:textSize="20sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -123,22 +124,22 @@
         android:layout_height="wrap_content"
         android:layout_marginBottom="8dp"
         android:text="Közelgő események"
-        android:textColor="@color/brand_brown"
+        android:textColor="@color/navy_primary"
         android:textSize="14sp"
         android:textStyle="bold" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="14dp"
         android:orientation="horizontal">
 
         <LinearLayout
             android:id="@+id/cardMyNextEvent"
             android:layout_width="0dp"
             android:layout_height="120dp"
-            android:layout_weight="1"
             android:layout_marginEnd="6dp"
+            android:layout_weight="1"
             android:background="@drawable/bg_card_event_dark"
             android:orientation="vertical"
             android:padding="12dp">
@@ -147,7 +148,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Saját"
-                android:textColor="@android:color/white"
+                android:textColor="@color/beige_text"
                 android:textSize="11sp" />
 
             <TextView
@@ -156,7 +157,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:text="Nincs esemény"
-                android:textColor="@android:color/white"
+                android:textColor="@color/beige_text"
                 android:textSize="15sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -165,9 +166,9 @@
             android:id="@+id/cardFamilyNextEvent"
             android:layout_width="0dp"
             android:layout_height="120dp"
-            android:layout_weight="1"
             android:layout_marginStart="6dp"
-            android:background="@drawable/bg_card_event_light"
+            android:layout_weight="1"
+            android:background="@drawable/bg_card_event_family"
             android:orientation="vertical"
             android:padding="12dp">
 
@@ -175,7 +176,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Családi"
-                android:textColor="@color/brand_brown"
+                android:textColor="@color/navy_primary"
                 android:textSize="11sp" />
 
             <TextView
@@ -184,7 +185,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:text="Nincs esemény"
-                android:textColor="@color/brand_brown"
+                android:textColor="@color/navy_primary"
                 android:textSize="15sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -196,7 +197,7 @@
         android:layout_height="wrap_content"
         android:layout_marginBottom="8dp"
         android:text="Gyors műveletek"
-        android:textColor="@color/brand_brown"
+        android:textColor="@color/navy_primary"
         android:textSize="14sp"
         android:textStyle="bold" />
 
@@ -212,14 +213,14 @@
             android:layout_marginEnd="12dp"
             android:contentDescription="Naptár"
             android:src="@android:drawable/ic_menu_my_calendar"
-            app:tint="@color/brand_brown" />
+            app:tint="@color/icon_secondary" />
 
         <TextView
             style="@style/TextStyle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Naptár"
-            android:textColor="@color/brand_brown"
+            android:textColor="@color/text_primary"
             android:textSize="16sp" />
     </LinearLayout>
 
@@ -227,7 +228,7 @@
         android:id="@+id/btnAddEvent"
         style="@style/DashboardCardStyle"
         android:layout_height="60dp"
-        android:layout_marginBottom="12dp">
+        android:layout_marginBottom="14dp">
 
         <ImageView
             android:layout_width="20dp"
@@ -235,14 +236,14 @@
             android:layout_marginEnd="12dp"
             android:contentDescription="Új esemény"
             android:src="@android:drawable/ic_input_add"
-            app:tint="@color/brand_orange" />
+            app:tint="@color/icon_accent" />
 
         <TextView
             style="@style/TextStyle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Új esemény"
-            android:textColor="@color/brand_brown"
+            android:textColor="@color/text_primary"
             android:textSize="16sp" />
     </LinearLayout>
 
@@ -252,7 +253,7 @@
         android:layout_height="wrap_content"
         android:layout_marginBottom="8dp"
         android:text="Menü"
-        android:textColor="@color/brand_brown"
+        android:textColor="@color/navy_primary"
         android:textSize="14sp"
         android:textStyle="bold" />
 
@@ -268,14 +269,14 @@
             android:layout_marginEnd="12dp"
             android:contentDescription="Saját profil"
             android:src="@android:drawable/ic_menu_myplaces"
-            app:tint="@color/brand_brown" />
+            app:tint="@color/icon_secondary" />
 
         <TextView
             style="@style/TextStyle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Saját profil"
-            android:textColor="@color/brand_brown"
+            android:textColor="@color/text_primary"
             android:textSize="16sp" />
     </LinearLayout>
 
@@ -291,14 +292,14 @@
             android:layout_marginEnd="12dp"
             android:contentDescription="Családtagok"
             android:src="@drawable/ic_family"
-            app:tint="@color/brand_brown" />
+            app:tint="@color/icon_secondary" />
 
         <TextView
             style="@style/TextStyle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Családtagok"
-            android:textColor="@color/brand_brown"
+            android:textColor="@color/text_primary"
             android:textSize="16sp" />
     </LinearLayout>
 
@@ -314,14 +315,14 @@
             android:layout_marginEnd="12dp"
             android:contentDescription="Háziállatok"
             android:src="@drawable/ic_pets"
-            app:tint="@color/brand_brown" />
+            app:tint="@color/icon_secondary" />
 
         <TextView
             style="@style/TextStyle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Háziállatok"
-            android:textColor="@color/brand_brown"
+            android:textColor="@color/text_primary"
             android:textSize="16sp" />
     </LinearLayout>
 
@@ -336,14 +337,14 @@
             android:layout_marginEnd="12dp"
             android:contentDescription="Események"
             android:src="@android:drawable/ic_menu_agenda"
-            app:tint="@color/brand_brown" />
+            app:tint="@color/icon_secondary" />
 
         <TextView
             style="@style/TextStyle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Események"
-            android:textColor="@color/brand_brown"
+            android:textColor="@color/text_primary"
             android:textSize="16sp" />
     </LinearLayout>
 

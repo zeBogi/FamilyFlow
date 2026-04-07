@@ -549,11 +549,21 @@ class CalendarActivity : AppCompatActivity() {
                 hasApproved -> "●"
                 else -> ""
             }
+            when {
+                hasPending -> markerView.setTextColor(getColor(R.color.accent_warm))
+                hasApproved -> markerView.setTextColor(getColor(R.color.brown_primary))
+                else -> markerView.setTextColor(getColor(R.color.text_secondary))
+            }
 
             if (isSameDay(dayCalendar, selectedDateCalendar)) {
-                textView.setBackgroundResource(R.drawable.circle_background)
+                textView.setBackgroundResource(R.drawable.bg_week_day_selected)
+                textView.setTextColor(getColor(R.color.navy_primary))
+            } else if (isSameDay(dayCalendar, Calendar.getInstance())) {
+                textView.setBackgroundResource(R.drawable.bg_week_day_today)
+                textView.setTextColor(getColor(R.color.navy_primary))
             } else {
-                textView.setBackgroundResource(android.R.color.transparent)
+                textView.setBackgroundResource(R.drawable.bg_week_day_default)
+                textView.setTextColor(getColor(R.color.text_primary))
             }
 
             textView.setOnClickListener {
@@ -584,6 +594,7 @@ class CalendarActivity : AppCompatActivity() {
                 )
                 text = String.format("%02d:00", hour)
                 textSize = 14f
+                setTextColor(getColor(R.color.text_secondary))
                 setPadding(0, dpToPx(4), 0, 0)
             }
 
@@ -598,8 +609,8 @@ class CalendarActivity : AppCompatActivity() {
                 ).apply {
                     topMargin = i * hourHeightPx
                 }
-                alpha = 0.12f
-                setBackgroundColor(Color.GRAY)
+                alpha = 0.7f
+                setBackgroundColor(getColor(R.color.border_soft))
             }
 
             layoutTimelineGrid.addView(line)
@@ -678,34 +689,35 @@ class CalendarActivity : AppCompatActivity() {
     }
 
     private fun createTimelineEventView(event: Event): LinearLayout {
+        val backgroundDrawable = GradientDrawable().apply {
+            cornerRadius = dpToPx(16).toFloat()
+
+            when (event.status) {
+                "pending" -> setColor(getColor(R.color.accent_soft))
+                else -> setColor(getColor(R.color.surface_primary))
+            }
+
+            setStroke(dpToPx(1), getColor(R.color.border_soft))
+        }
+
         val container = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dpToPx(10), dpToPx(8), dpToPx(10), dpToPx(8))
+            setPadding(dpToPx(12), dpToPx(10), dpToPx(12), dpToPx(10))
             elevation = dpToPx(2).toFloat()
-
-            background = GradientDrawable().apply {
-                cornerRadius = dpToPx(10).toFloat()
-
-                when (event.status) {
-                    "pending" -> setColor(Color.parseColor("#FFF3E0"))
-                    else -> setColor(Color.parseColor("#FFFFFF"))
-                }
-
-                setStroke(dpToPx(1), Color.parseColor("#D6D6D6"))
-            }
+            background = backgroundDrawable
         }
 
         val titleView = TextView(this).apply {
             text = event.title.ifBlank { "Névtelen esemény" }
             textSize = 16f
             setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.parseColor("#333333"))
+            setTextColor(getColor(R.color.text_primary))
         }
 
         val timeView = TextView(this).apply {
             text = "${event.startTime} - ${event.endTime}"
             textSize = 14f
-            setTextColor(Color.parseColor("#444444"))
+            setTextColor(getColor(R.color.text_secondary))
             setPadding(0, dpToPx(4), 0, 0)
         }
 
@@ -717,8 +729,8 @@ class CalendarActivity : AppCompatActivity() {
             textSize = 13f
             setTextColor(
                 when (event.status) {
-                    "pending" -> Color.parseColor("#D97706")
-                    else -> Color.parseColor("#555555")
+                    "pending" -> getColor(R.color.accent_warm_dark)
+                    else -> getColor(R.color.brown_primary)
                 }
             )
             setPadding(0, dpToPx(4), 0, 0)
@@ -729,7 +741,7 @@ class CalendarActivity : AppCompatActivity() {
                 text = "Helyszín: ${event.location}"
                 visibility = View.VISIBLE
                 textSize = 13f
-                setTextColor(Color.parseColor("#555555"))
+                setTextColor(getColor(R.color.text_secondary))
                 setPadding(0, dpToPx(4), 0, 0)
             } else {
                 visibility = View.GONE
@@ -747,6 +759,8 @@ class CalendarActivity : AppCompatActivity() {
 
         return container
     }
+
+
 
     private fun openEventDetail(event: Event) {
         val intent = Intent(this, EventDetailActivity::class.java)

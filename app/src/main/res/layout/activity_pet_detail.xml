@@ -2,7 +2,7 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background">
+    android:background="@color/app_bg">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -12,19 +12,15 @@
 
         <!-- FEJLÉC -->
         <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            android:background="@android:color/white"
-            android:orientation="vertical"
-            android:padding="16dp">
+            style="@style/AuthCardStyle"
+            android:layout_marginBottom="12dp">
 
             <TextView
                 android:id="@+id/tvName"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Név"
-                android:textColor="@color/text_primary"
+                android:textColor="@color/navy_primary"
                 android:textSize="28sp"
                 android:textStyle="bold" />
 
@@ -41,30 +37,26 @@
 
         <!-- ADATOK -->
         <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            android:background="@android:color/white"
-            android:orientation="vertical"
-            android:padding="16dp">
+            style="@style/AuthCardStyle"
+            android:layout_marginBottom="12dp">
 
             <TextView
                 android:id="@+id/tvBreed"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginBottom="14dp"
                 android:text="Fajta: -"
                 android:textColor="@color/text_primary"
-                android:textSize="16sp"
-                android:layout_marginBottom="14dp" />
+                android:textSize="16sp" />
 
             <TextView
                 android:id="@+id/tvBirthDate"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginBottom="14dp"
                 android:text="Születési dátum: -"
                 android:textColor="@color/text_primary"
-                android:textSize="16sp"
-                android:layout_marginBottom="14dp" />
+                android:textSize="16sp" />
 
             <TextView
                 android:id="@+id/tvNote"
@@ -78,20 +70,24 @@
         <Button
             android:id="@+id/btnEdit"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="52dp"
             android:background="@drawable/btn_primary"
+            android:backgroundTint="@null"
             android:text="Szerkesztés"
+            android:textAllCaps="false"
             android:textColor="@android:color/white"
             android:textStyle="bold" />
 
-        <Button
+        <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnDelete"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="52dp"
             android:layout_marginTop="12dp"
             android:background="@drawable/btn_secondary"
+            android:backgroundTint="@null"
             android:text="Törlés"
-            android:textColor="@color/primary_purple"
+            android:textAllCaps="false"
+            android:textColor="@color/navy_primary"
             android:textStyle="bold" />
 
     </LinearLayout>
