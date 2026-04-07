@@ -1,319 +1,350 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F6F4F7">
+    android:background="@color/background_main"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <!-- HEADER -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="10dp"
+        android:background="@android:color/white"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="14dp">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="FamilyFlow"
+                android:textColor="@color/brand_navy"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvFamilyName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Zerenyi család"
+                android:textColor="@color/text_primary"
+                android:textSize="26sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tvInviteCode"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Meghívó kód: FAM6748"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="13sp" />
+
+                <ImageButton
+                    android:id="@+id/btnCopyInvite"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:layout_marginStart="6dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="Meghívókód másolása"
+                    android:padding="4dp"
+                    android:src="@drawable/baseline_content_copy_24"
+                    app:tint="@color/brand_brown" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/btnLogout"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:background="@drawable/bg_header_icon_button"
+            android:contentDescription="Kijelentkezés"
+            android:padding="8dp"
+            android:src="@drawable/baseline_logout_24"
+            app:tint="@color/brand_navy" />
+    </LinearLayout>
+
+    <!-- ÉRTESÍTÉSEK -->
+    <LinearLayout
+        android:id="@+id/cardNotifications"
+        android:layout_width="match_parent"
+        android:layout_height="58dp"
+        android:layout_marginBottom="12dp"
+        android:background="@drawable/bg_card_notifications"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="14dp">
+
+        <ImageView
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:layout_marginEnd="10dp"
+            android:contentDescription="Értesítések"
+            android:src="@android:drawable/ic_dialog_info"
+            app:tint="@color/brand_navy" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Értesítések"
+            android:textColor="@color/brand_navy"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/tvNotificationCount"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:text="9 új"
+            android:textColor="@color/brand_navy"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- ESEMÉNYEK -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp"
+        android:text="Közelgő események"
+        android:textColor="@color/brand_brown"
+        android:textSize="14sp"
+        android:textStyle="bold" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp">
+        android:layout_marginBottom="12dp"
+        android:orientation="horizontal">
 
-        <!-- HEADER -->
         <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            android:background="@android:color/white"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:padding="16dp">
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/tvFamilyName"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Zerenyi család"
-                    android:textColor="#2F2F2F"
-                    android:textSize="28sp"
-                    android:textStyle="bold" />
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:id="@+id/tvInviteCode"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Meghívó kód: FAM6748"
-                        android:textColor="#666666"
-                        android:textSize="14sp" />
-
-                    <ImageButton
-                        android:id="@+id/btnCopyInvite"
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
-                        android:layout_marginStart="6dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="Meghívókód másolása"
-                        android:padding="4dp"
-                        android:src="@drawable/baseline_content_copy_24"
-                        app:tint="#6A6A6A" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <ImageButton
-                android:id="@+id/btnLogout"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="@drawable/bg_header_icon_button"
-                android:contentDescription="Kijelentkezés"
-                android:padding="8dp"
-                android:src="@drawable/baseline_logout_24"
-                app:tint="#6C63B8" />
-        </LinearLayout>
-
-        <!-- ÉRTESÍTÉSEK -->
-        <LinearLayout
-            android:id="@+id/cardNotifications"
-            android:layout_width="match_parent"
-            android:layout_height="60dp"
-            android:layout_marginBottom="14dp"
-            android:background="@drawable/bg_card_notifications"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingHorizontal="14dp">
-
-            <ImageView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:layout_marginEnd="10dp"
-                android:contentDescription="Értesítések"
-                android:src="@android:drawable/ic_dialog_info"
-                app:tint="#FFFFFF" />
+            android:id="@+id/cardMyNextEvent"
+            android:layout_width="0dp"
+            android:layout_height="120dp"
+            android:layout_weight="1"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/bg_card_event_dark"
+            android:orientation="vertical"
+            android:padding="12dp">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Értesítések"
-                android:textColor="#F3EEFF"
-                android:textSize="13sp" />
+                android:text="Saját"
+                android:textColor="@android:color/white"
+                android:textSize="11sp" />
 
             <TextView
-                android:id="@+id/tvNotificationCount"
+                android:id="@+id/tvMyNextEvent"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:text="7 új"
-                android:textColor="#FFFFFF"
-                android:textSize="20sp"
+                android:layout_marginTop="8dp"
+                android:text="Nincs esemény"
+                android:textColor="@android:color/white"
+                android:textSize="15sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- ESEMÉNYEK -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp"
-            android:text="Közelgő események"
-            android:textColor="#444444"
-            android:textSize="15sp"
-            android:textStyle="bold" />
-
         <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            android:orientation="horizontal">
-
-            <LinearLayout
-                android:id="@+id/cardMyNextEvent"
-                android:layout_width="0dp"
-                android:layout_height="108dp"
-                android:layout_weight="1"
-                android:layout_marginEnd="6dp"
-                android:background="@drawable/bg_card_my_event"
-                android:orientation="vertical"
-                android:padding="12dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Saját"
-                    android:textColor="#F1FFF2"
-                    android:textSize="12sp" />
-
-                <TextView
-                    android:id="@+id/tvMyNextEvent"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:text="Nincs esemény"
-                    android:textColor="#FFFFFF"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/cardFamilyNextEvent"
-                android:layout_width="0dp"
-                android:layout_height="108dp"
-                android:layout_weight="1"
-                android:layout_marginStart="6dp"
-                android:background="@drawable/bg_card_family_event"
-                android:orientation="vertical"
-                android:padding="12dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Családi"
-                    android:textColor="#EEF3FF"
-                    android:textSize="12sp" />
-
-                <TextView
-                    android:id="@+id/tvFamilyNextEvent"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:text="Nincs esemény"
-                    android:textColor="#FFFFFF"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-        </LinearLayout>
-
-        <!-- PRIMARY ACTIONS -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:layout_marginBottom="8dp"
-            android:text="Gyors műveletek"
-            android:textColor="#444444"
-            android:textSize="15sp"
-            android:textStyle="bold" />
-
-        <LinearLayout
-            android:id="@+id/btnCalendar"
-            style="@style/DashboardCardStyle">
-
-            <ImageView
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:layout_marginEnd="12dp"
-                android:contentDescription="Naptár"
-                android:src="@android:drawable/ic_menu_my_calendar" />
+            android:id="@+id/cardFamilyNextEvent"
+            android:layout_width="0dp"
+            android:layout_height="120dp"
+            android:layout_weight="1"
+            android:layout_marginStart="6dp"
+            android:background="@drawable/bg_card_event_light"
+            android:orientation="vertical"
+            android:padding="12dp">
 
             <TextView
-                style="@style/TextStyle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Naptár" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/btnAddEvent"
-            style="@style/DashboardCardStyle">
-
-            <ImageView
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:layout_marginEnd="12dp"
-                android:contentDescription="Új esemény"
-                android:src="@android:drawable/ic_input_add" />
+                android:text="Családi"
+                android:textColor="@color/brand_brown"
+                android:textSize="11sp" />
 
             <TextView
-                style="@style/TextStyle"
+                android:id="@+id/tvFamilyNextEvent"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Új esemény" />
+                android:layout_marginTop="8dp"
+                android:text="Nincs esemény"
+                android:textColor="@color/brand_brown"
+                android:textSize="15sp"
+                android:textStyle="bold" />
         </LinearLayout>
-
-        <!-- NAVIGATION -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
-            android:layout_marginBottom="8dp"
-            android:text="Menü"
-            android:textColor="#444444"
-            android:textSize="15sp"
-            android:textStyle="bold" />
-
-        <LinearLayout
-            android:id="@+id/btnProfile"
-            style="@style/DashboardCardStyle">
-
-            <ImageView
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:layout_marginEnd="12dp"
-                android:contentDescription="Saját profil"
-                android:src="@android:drawable/ic_menu_myplaces" />
-
-            <TextView
-                style="@style/TextStyle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Saját profil" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/btnMembers"
-            style="@style/DashboardCardStyle">
-
-            <ImageView
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:layout_marginEnd="12dp"
-                android:contentDescription="Családtagok"
-                android:src="@drawable/ic_family" />
-
-            <TextView
-                style="@style/TextStyle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Családtagok" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/btnPets"
-            style="@style/DashboardCardStyle">
-
-            <ImageView
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:layout_marginEnd="12dp"
-                android:contentDescription="Háziállatok"
-                android:src="@drawable/ic_pets" />
-
-            <TextView
-                style="@style/TextStyle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Háziállatok" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/btnEvents"
-            style="@style/DashboardCardStyle">
-
-            <ImageView
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:layout_marginEnd="12dp"
-                android:contentDescription="Események"
-                android:src="@android:drawable/ic_menu_agenda" />
-
-            <TextView
-                style="@style/TextStyle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Események" />
-        </LinearLayout>
-
     </LinearLayout>
-</ScrollView>
+
+    <!-- GYORS MŰVELETEK -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp"
+        android:text="Gyors műveletek"
+        android:textColor="@color/brand_brown"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
+    <LinearLayout
+        android:id="@+id/btnCalendar"
+        style="@style/DashboardCardStyle"
+        android:layout_height="60dp"
+        android:layout_marginBottom="8dp">
+
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_marginEnd="12dp"
+            android:contentDescription="Naptár"
+            android:src="@android:drawable/ic_menu_my_calendar"
+            app:tint="@color/brand_brown" />
+
+        <TextView
+            style="@style/TextStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Naptár"
+            android:textColor="@color/brand_brown"
+            android:textSize="16sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/btnAddEvent"
+        style="@style/DashboardCardStyle"
+        android:layout_height="60dp"
+        android:layout_marginBottom="12dp">
+
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_marginEnd="12dp"
+            android:contentDescription="Új esemény"
+            android:src="@android:drawable/ic_input_add"
+            app:tint="@color/brand_orange" />
+
+        <TextView
+            style="@style/TextStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Új esemény"
+            android:textColor="@color/brand_brown"
+            android:textSize="16sp" />
+    </LinearLayout>
+
+    <!-- MENÜ -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp"
+        android:text="Menü"
+        android:textColor="@color/brand_brown"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
+    <LinearLayout
+        android:id="@+id/btnProfile"
+        style="@style/DashboardCardStyle"
+        android:layout_height="60dp"
+        android:layout_marginBottom="8dp">
+
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_marginEnd="12dp"
+            android:contentDescription="Saját profil"
+            android:src="@android:drawable/ic_menu_myplaces"
+            app:tint="@color/brand_brown" />
+
+        <TextView
+            style="@style/TextStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Saját profil"
+            android:textColor="@color/brand_brown"
+            android:textSize="16sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/btnMembers"
+        style="@style/DashboardCardStyle"
+        android:layout_height="60dp"
+        android:layout_marginBottom="8dp">
+
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_marginEnd="12dp"
+            android:contentDescription="Családtagok"
+            android:src="@drawable/ic_family"
+            app:tint="@color/brand_brown" />
+
+        <TextView
+            style="@style/TextStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Családtagok"
+            android:textColor="@color/brand_brown"
+            android:textSize="16sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/btnPets"
+        style="@style/DashboardCardStyle"
+        android:layout_height="60dp"
+        android:layout_marginBottom="8dp">
+
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_marginEnd="12dp"
+            android:contentDescription="Háziállatok"
+            android:src="@drawable/ic_pets"
+            app:tint="@color/brand_brown" />
+
+        <TextView
+            style="@style/TextStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Háziállatok"
+            android:textColor="@color/brand_brown"
+            android:textSize="16sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/btnEvents"
+        style="@style/DashboardCardStyle"
+        android:layout_height="60dp">
+
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_marginEnd="12dp"
+            android:contentDescription="Események"
+            android:src="@android:drawable/ic_menu_agenda"
+            app:tint="@color/brand_brown" />
+
+        <TextView
+            style="@style/TextStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Események"
+            android:textColor="@color/brand_brown"
+            android:textSize="16sp" />
+    </LinearLayout>
+
+</LinearLayout>

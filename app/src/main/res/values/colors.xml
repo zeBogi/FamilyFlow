@@ -41,4 +41,16 @@
     <color name="fab_purple">#8B7FE8</color>
     <color name="fab_orange">#F08A66</color>
 
+    <color name="event_purple_dark">#7B61C9</color>
+    <color name="event_purple_light">#CDBFF6</color>
+    <color name="event_text_dark">#2F2F2F</color>
+
+    <color name="brand_orange">#D46A3A</color>
+    <color name="brand_orange_light">#E8A07C</color>
+
+    <color name="brand_navy">#1F2A44</color>
+    <color name="brand_brown">#5A3E2B</color>
+
+    <color name="background_main">#F6F1EB</color>
+
 </resources>
