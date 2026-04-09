@@ -7,6 +7,8 @@ data class Notification(
     val type: String = "",
     val eventId: String = "",
     val familyId: String = "",
+    val joinRequestId: String = "",
+    val requesterUserId: String = "",
     val createdAt: Long = System.currentTimeMillis(),
     val isRead: Boolean = false
 )

@@ -387,12 +387,18 @@ class EventDetailActivity : AppCompatActivity() {
             return
         }
 
-        db.collection("users")
-            .document(createdBy)
+        db.collection("families")
+            .document(familyId)
+            .collection("profiles")
+            .whereEqualTo("userId", createdBy)
             .get()
-            .addOnSuccessListener { userDoc ->
-                val creatorName = userDoc.getString("name") ?: "Ismeretlen"
-                tvCreatedBy.text = creatorName
+            .addOnSuccessListener { result ->
+                if (result.isEmpty) {
+                    tvCreatedBy.text = "Ismeretlen"
+                } else {
+                    val creatorName = result.documents.first().getString("name") ?: "Ismeretlen"
+                    tvCreatedBy.text = creatorName
+                }
             }
             .addOnFailureListener {
                 tvCreatedBy.text = "Ismeretlen"

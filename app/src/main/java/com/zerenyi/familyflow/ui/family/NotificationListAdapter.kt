@@ -50,6 +50,9 @@ class NotificationListAdapter(
             "participant_added" -> "➕ Hozzáadtak egy eseményhez"
             "participant_removed" -> "➖ Eltávolítottak egy eseményből"
             "participant_response_updated" -> "💬 Résztvevői visszajelzés"
+            "join_request_pending" -> "👤 Csatlakozási kérelem"
+            "join_request_approved" -> "✅ Csatlakozás jóváhagyva"
+            "join_request_rejected" -> "❌ Csatlakozás elutasítva"
             else -> notification.title
         }
     }
@@ -62,12 +65,15 @@ class NotificationListAdapter(
             "event_approved" -> R.drawable.bg_notification_success
             "event_rejected" -> R.drawable.bg_notification_error
             "event_deleted" -> R.drawable.bg_notification_error
+            "join_request_rejected" -> R.drawable.bg_notification_error
             "event_updated" -> R.drawable.bg_notification_warning
             "event_pending_approval" -> R.drawable.bg_notification_warning
+            "join_request_pending" -> R.drawable.bg_notification_warning
             "participant_added" -> R.drawable.bg_notification_info
             "participant_removed" -> R.drawable.bg_notification_info
-            "event_created" -> R.drawable.bg_notification_default
             "participant_response_updated" -> R.drawable.bg_notification_info
+            "join_request_approved" -> R.drawable.bg_notification_success
+            "event_created" -> R.drawable.bg_notification_default
             else -> R.drawable.bg_notification_default
         }
 

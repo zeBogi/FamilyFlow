@@ -12,10 +12,12 @@ class NotificationRepository {
         notification: Notification,
         onSuccess: () -> Unit = {}
     ) {
-        db.collection("users")
+        val docRef = db.collection("users")
             .document(userId)
             .collection("notifications")
-            .add(notification)
+            .document()
+
+        docRef.set(notification.copy(id = docRef.id))
             .addOnSuccessListener {
                 onSuccess()
             }
@@ -24,7 +26,8 @@ class NotificationRepository {
     fun createNotificationForUsers(
         userIds: List<String>,
         notification: Notification,
-        onSuccess: () -> Unit = {}
+        onSuccess: () -> Unit = {},
+        onFailure: (Exception) -> Unit = {}
     ) {
         val uniqueUserIds = userIds.distinct()
         if (uniqueUserIds.isEmpty()) {
@@ -43,9 +46,13 @@ class NotificationRepository {
             batch.set(docRef, notification.copy(id = docRef.id))
         }
 
-        batch.commit().addOnSuccessListener {
-            onSuccess()
-        }
+        batch.commit()
+            .addOnSuccessListener {
+                onSuccess()
+            }
+            .addOnFailureListener { e ->
+                onFailure(e)
+            }
     }
 
     fun observeNotifications(
@@ -66,6 +73,8 @@ class NotificationRepository {
                         type = doc.getString("type") ?: "",
                         eventId = doc.getString("eventId") ?: "",
                         familyId = doc.getString("familyId") ?: "",
+                        joinRequestId = doc.getString("joinRequestId") ?: "",
+                        requesterUserId = doc.getString("requesterUserId") ?: "",
                         createdAt = doc.getLong("createdAt") ?: 0L,
                         isRead = doc.getBoolean("isRead") ?: doc.getBoolean("read") ?: false
                     )

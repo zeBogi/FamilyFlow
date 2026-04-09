@@ -2,63 +2,41 @@ package com.zerenyi.familyflow
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import android.widget.Button
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
-import com.zerenyi.familyflow.ui.login.LoginActivity
 import com.zerenyi.familyflow.ui.family.CreateFamilyActivity
 import com.zerenyi.familyflow.ui.family.FamilyDashboardActivity
 import com.zerenyi.familyflow.ui.family.JoinFamilyActivity
+import com.zerenyi.familyflow.ui.login.LoginActivity
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var auth: FirebaseAuth
     private lateinit var db: FirebaseFirestore
 
+    private lateinit var welcomeText: TextView
+    private lateinit var logoutButton: Button
+    private lateinit var createFamilyButton: Button
+    private lateinit var joinFamilyButton: Button
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
         setContentView(R.layout.activity_main)
 
         auth = FirebaseAuth.getInstance()
         db = FirebaseFirestore.getInstance()
 
-        val welcomeText = findViewById<TextView>(R.id.tvWelcome)
-        val logoutButton = findViewById<Button>(R.id.btnLogout)
-        val createFamilyButton = findViewById<Button>(R.id.btnCreateFamily)
-        val joinFamilyButton = findViewById<Button>(R.id.btnJoinFamily)
-
-        val userId = auth.currentUser?.uid
-
-        if (userId == null) {
-            val intent = Intent(this, LoginActivity::class.java)
-            startActivity(intent)
-            finish()
-            return
-        }
-
-        db.collection("users")
-            .document(userId)
-            .get()
-            .addOnSuccessListener { document ->
-
-                val name = document.getString("name")
-                val familyId = document.getString("familyId")
-
-                welcomeText.text = "Szia ${name ?: ""}!"
-
-                if (!familyId.isNullOrEmpty()) {
-                    val intent = Intent(this, FamilyDashboardActivity::class.java)
-                    startActivity(intent)
-                    finish()
-                }
-            }
+        welcomeText = findViewById(R.id.tvWelcome)
+        logoutButton = findViewById(R.id.btnLogout)
+        createFamilyButton = findViewById(R.id.btnCreateFamily)
+        joinFamilyButton = findViewById(R.id.btnJoinFamily)
 
         logoutButton.setOnClickListener {
             auth.signOut()
-
             val intent = Intent(this, LoginActivity::class.java)
             startActivity(intent)
             finish()
@@ -73,5 +51,43 @@ class MainActivity : AppCompatActivity() {
             val intent = Intent(this, JoinFamilyActivity::class.java)
             startActivity(intent)
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        checkUserState()
+    }
+
+    private fun checkUserState() {
+        val userId = auth.currentUser?.uid
+
+        if (userId == null) {
+            val intent = Intent(this, LoginActivity::class.java)
+            startActivity(intent)
+            finish()
+            return
+        }
+
+        db.collection("users")
+            .document(userId)
+            .get()
+            .addOnSuccessListener { document ->
+                val name = document.getString("name") ?: ""
+                val familyId = document.getString("familyId") ?: ""
+
+                welcomeText.text = "Szia $name!"
+
+                if (familyId.isNotBlank()) {
+                    val intent = Intent(this, FamilyDashboardActivity::class.java)
+                    startActivity(intent)
+                    finish()
+                } else {
+                    createFamilyButton.visibility = View.VISIBLE
+                    joinFamilyButton.visibility = View.VISIBLE
+                }
+            }
+            .addOnFailureListener {
+                welcomeText.text = "Szia!"
+            }
     }
 }
