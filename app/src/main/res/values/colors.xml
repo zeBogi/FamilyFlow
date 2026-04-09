@@ -10,7 +10,7 @@
          ========================= -->
 
     <!-- Fő brand színek -->
-    <color name="navy_primary">#1F2A44</color>
+    <color name="navy_primary">#1D2A47</color>
     <color name="navy_deep">#172033</color>
 
     <color name="brown_primary">#6A4B3A</color>
@@ -111,5 +111,6 @@
     <color name="teal_700">@color/brown_soft</color>
 
     <color name="family_card_strong">#B88E73</color>
+    <color name="navy_ui">#344A6A</color>
 
 </resources>

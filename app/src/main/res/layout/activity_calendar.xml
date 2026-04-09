@@ -453,7 +453,6 @@
                 </LinearLayout>
             </ScrollView>
         </LinearLayout>
-
     </LinearLayout>
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton
@@ -466,5 +465,4 @@
         android:src="@android:drawable/ic_input_add"
         app:backgroundTint="@color/accent_warm"
         app:tint="@android:color/white" />
-
 </FrameLayout>
