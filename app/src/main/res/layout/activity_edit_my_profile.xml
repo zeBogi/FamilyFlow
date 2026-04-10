@@ -66,7 +66,7 @@
                 android:backgroundTint="@null"
                 android:text="Profilkép kiválasztása"
                 android:textAllCaps="false"
-                android:textColor="@color/navy_primary"
+                android:textColor="@color/accent_soft"
                 android:textStyle="bold" />
 
             <EditText
