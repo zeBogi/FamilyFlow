@@ -10,7 +10,9 @@ data class Profile(
     val schoolOrWork: String = "",
     val favorites: String = "",
 
-    val breed: String = "",          // fajta
-    val birthDate: String = "",      // születési dátum
-    val note: String = ""            // megjegyzés
+    val breed: String = "",
+    val birthDate: String = "",
+    val note: String = "",
+
+    val photoUrl: String = ""
 )

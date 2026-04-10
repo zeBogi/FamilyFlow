@@ -15,6 +15,30 @@
             style="@style/AuthCardStyle"
             android:layout_marginBottom="12dp">
 
+            <FrameLayout
+                android:layout_width="96dp"
+                android:layout_height="96dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginBottom="14dp">
+
+                <ImageView
+                    android:id="@+id/imgProfile"
+                    android:layout_width="96dp"
+                    android:layout_height="96dp"
+                    android:scaleType="centerCrop" />
+
+                <TextView
+                    android:id="@+id/tvInitials"
+                    android:layout_width="96dp"
+                    android:layout_height="96dp"
+                    android:background="@drawable/circle_background"
+                    android:gravity="center"
+                    android:text="NA"
+                    android:textColor="@color/navy_primary"
+                    android:textSize="28sp"
+                    android:textStyle="bold" />
+            </FrameLayout>
+
             <TextView
                 android:id="@+id/tvName"
                 android:layout_width="wrap_content"

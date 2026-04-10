@@ -7,6 +7,7 @@ import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.ImageView
 import android.widget.TextView
+import com.bumptech.glide.Glide
 import com.zerenyi.familyflow.R
 import com.zerenyi.familyflow.model.Profile
 
@@ -37,7 +38,18 @@ class PetsAdapter(
 
         tvPetInitials.text = initials
 
-        imgPet.visibility = View.GONE
+        if (pet.photoUrl.isNotBlank()) {
+            imgPet.visibility = View.VISIBLE
+            tvPetInitials.visibility = View.GONE
+
+            Glide.with(context)
+                .load(pet.photoUrl)
+                .circleCrop()
+                .into(imgPet)
+        } else {
+            imgPet.visibility = View.GONE
+            tvPetInitials.visibility = View.VISIBLE
+        }
 
         return view
     }

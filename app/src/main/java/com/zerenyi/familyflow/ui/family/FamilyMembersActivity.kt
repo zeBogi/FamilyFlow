@@ -66,20 +66,7 @@ class FamilyMembersActivity : AppCompatActivity() {
 
                     membersList = members
 
-                    val names = members.map { profile ->
-                        val roleText = when (profile.type) {
-                            "parent" -> "Szülő"
-                            "grandparent" -> "Nagyszülő"
-                            "child" -> {
-                                if (profile.userId.isNullOrEmpty()) "Kisgyerek" else "Gyermek"
-                            }
-                            else -> ""
-                        }
-
-                        "${profile.name} ($roleText)"
-                    }
-
-                    val adapter = FamilyMembersAdapter(this, names)
+                    val adapter = FamilyMembersAdapter(this, members)
                     listMembers.adapter = adapter
 
                     listMembers.setOnItemClickListener { _, _, position, _ ->

@@ -7,12 +7,14 @@ import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.ImageView
 import android.widget.TextView
+import com.bumptech.glide.Glide
 import com.zerenyi.familyflow.R
+import com.zerenyi.familyflow.model.Profile
 
 class FamilyMembersAdapter(
     context: Context,
-    private val members: List<String>
-) : ArrayAdapter<String>(context, 0, members) {
+    private val members: List<Profile>
+) : ArrayAdapter<Profile>(context, 0, members) {
 
     override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
         val view = convertView ?: LayoutInflater.from(context)
@@ -23,22 +25,41 @@ class FamilyMembersAdapter(
         val profileImage = view.findViewById<ImageView>(R.id.imgProfile)
         val roleText = view.findViewById<TextView>(R.id.tvRole)
 
-        val fullName = members[position]
-        val name = fullName.substringBefore("(").trim()
-        val role = fullName.substringAfter("(").replace(")", "")
+        val profile = members[position]
 
-        nameText.text = name
-        roleText.text = role
+        nameText.text = profile.name
+        roleText.text = roleToHungarian(profile)
 
-        val initials = name.split(" ")
+        val initials = profile.name.split(" ")
             .filter { it.isNotBlank() }
             .map { it.first() }
             .joinToString("")
+            .ifBlank { "?" }
 
         initialsText.text = initials
 
-        profileImage.visibility = View.GONE
+        if (profile.photoUrl.isNotBlank()) {
+            profileImage.visibility = View.VISIBLE
+            initialsText.visibility = View.GONE
+
+            Glide.with(context)
+                .load(profile.photoUrl)
+                .circleCrop()
+                .into(profileImage)
+        } else {
+            profileImage.visibility = View.GONE
+            initialsText.visibility = View.VISIBLE
+        }
 
         return view
+    }
+
+    private fun roleToHungarian(profile: Profile): String {
+        return when (profile.type) {
+            "parent" -> "Szülő"
+            "grandparent" -> "Nagyszülő"
+            "child" -> if (profile.userId.isNullOrEmpty()) "Kisgyerek" else "Gyermek"
+            else -> ""
+        }
     }
 }

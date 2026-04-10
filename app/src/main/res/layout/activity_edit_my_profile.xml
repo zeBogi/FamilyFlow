@@ -10,7 +10,6 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <!-- FEJLÉC -->
         <LinearLayout
             style="@style/AuthCardStyle"
             android:layout_marginBottom="12dp">
@@ -32,14 +31,49 @@
                 android:textSize="14sp" />
         </LinearLayout>
 
-        <!-- ADATOK -->
         <LinearLayout
             style="@style/AuthCardStyle">
+
+            <FrameLayout
+                android:layout_width="120dp"
+                android:layout_height="120dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginBottom="18dp">
+
+                <ImageView
+                    android:id="@+id/imgMyProfilePhoto"
+                    android:layout_width="120dp"
+                    android:layout_height="120dp"
+                    android:scaleType="centerCrop" />
+
+                <TextView
+                    android:id="@+id/tvMyProfileInitials"
+                    android:layout_width="120dp"
+                    android:layout_height="120dp"
+                    android:background="@drawable/circle_background"
+                    android:gravity="center"
+                    android:text="AA"
+                    android:textColor="@color/navy_primary"
+                    android:textSize="28sp"
+                    android:textStyle="bold" />
+            </FrameLayout>
+
+            <Button
+                android:id="@+id/btnPickMyProfilePhoto"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:background="@drawable/btn_secondary"
+                android:backgroundTint="@null"
+                android:text="Profilkép kiválasztása"
+                android:textAllCaps="false"
+                android:textColor="@color/navy_primary"
+                android:textStyle="bold" />
 
             <EditText
                 android:id="@+id/etMyBirthDate"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
                 android:backgroundTint="@color/brown_soft"
                 android:hint="Születési dátum"
                 android:textColor="@color/text_primary"

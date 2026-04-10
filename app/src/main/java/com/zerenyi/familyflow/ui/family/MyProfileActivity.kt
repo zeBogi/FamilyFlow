@@ -2,9 +2,12 @@ package com.zerenyi.familyflow.ui.family
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import android.widget.Button
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import com.bumptech.glide.Glide
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.zerenyi.familyflow.R
@@ -22,8 +25,12 @@ class MyProfileActivity : AppCompatActivity() {
     private lateinit var tvNote: TextView
     private lateinit var btnEditMyProfile: Button
 
+    private lateinit var imgMyProfile: ImageView
+    private lateinit var tvMyInitials: TextView
+
     private var familyId: String = ""
     private var userId: String = ""
+    private var loadedPhotoUrl: String = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -37,6 +44,9 @@ class MyProfileActivity : AppCompatActivity() {
         tvNote = findViewById(R.id.tvMyNote)
         btnEditMyProfile = findViewById(R.id.btnEditMyProfile)
 
+        imgMyProfile = findViewById(R.id.imgMyProfile)
+        tvMyInitials = findViewById(R.id.tvMyInitials)
+
         userId = auth.currentUser?.uid ?: return
 
         btnEditMyProfile.setOnClickListener {
@@ -48,6 +58,7 @@ class MyProfileActivity : AppCompatActivity() {
             intent.putExtra("schoolOrWork", tvSchoolOrWork.text.toString().removePrefix("Iskola / munkahely: "))
             intent.putExtra("favorites", tvFavorites.text.toString().removePrefix("Kedvencek: "))
             intent.putExtra("note", tvNote.text.toString().removePrefix("Megjegyzés: "))
+            intent.putExtra("photoUrl", loadedPhotoUrl)
             startActivity(intent)
         }
 
@@ -82,6 +93,7 @@ class MyProfileActivity : AppCompatActivity() {
                         val schoolOrWork = profileDoc.getString("schoolOrWork") ?: ""
                         val favorites = profileDoc.getString("favorites") ?: ""
                         val note = profileDoc.getString("note") ?: ""
+                        loadedPhotoUrl = profileDoc.getString("photoUrl") ?: ""
 
                         tvName.text = name
                         tvType.text = typeToHungarian(type)
@@ -89,8 +101,33 @@ class MyProfileActivity : AppCompatActivity() {
                         tvSchoolOrWork.text = "Iskola / munkahely: $schoolOrWork"
                         tvFavorites.text = "Kedvencek: $favorites"
                         tvNote.text = "Megjegyzés: $note"
+
+                        showProfileImage(name, loadedPhotoUrl)
                     }
             }
+    }
+
+    private fun showProfileImage(name: String, photoUrl: String) {
+        val initials = name.split(" ")
+            .filter { it.isNotBlank() }
+            .map { it.first() }
+            .joinToString("")
+            .ifBlank { "?" }
+
+        tvMyInitials.text = initials
+
+        if (photoUrl.isBlank()) {
+            imgMyProfile.visibility = View.GONE
+            tvMyInitials.visibility = View.VISIBLE
+        } else {
+            imgMyProfile.visibility = View.VISIBLE
+            tvMyInitials.visibility = View.GONE
+
+            Glide.with(this)
+                .load(photoUrl)
+                .circleCrop()
+                .into(imgMyProfile)
+        }
     }
 
     private fun typeToHungarian(type: String): String {

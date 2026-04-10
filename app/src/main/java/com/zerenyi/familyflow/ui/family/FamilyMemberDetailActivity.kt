@@ -4,9 +4,11 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
+import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import com.bumptech.glide.Glide
 import com.google.firebase.firestore.FirebaseFirestore
 import com.zerenyi.familyflow.R
 import com.zerenyi.familyflow.repository.ProfileRepository
@@ -28,6 +30,9 @@ class FamilyMemberDetailActivity : AppCompatActivity() {
     private lateinit var btnEdit: Button
     private lateinit var btnDelete: Button
 
+    private lateinit var imgProfile: ImageView
+    private lateinit var tvInitials: TextView
+
     private var loadedName: String = ""
     private var loadedType: String = ""
     private var loadedBirthDate: String = ""
@@ -35,6 +40,7 @@ class FamilyMemberDetailActivity : AppCompatActivity() {
     private var loadedFavorites: String = ""
     private var loadedNote: String = ""
     private var loadedUserId: String? = null
+    private var loadedPhotoUrl: String = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -51,6 +57,9 @@ class FamilyMemberDetailActivity : AppCompatActivity() {
         tvNote = findViewById(R.id.tvNote)
         btnEdit = findViewById(R.id.btnEdit)
         btnDelete = findViewById(R.id.btnDelete)
+
+        imgProfile = findViewById(R.id.imgProfile)
+        tvInitials = findViewById(R.id.tvInitials)
 
         loadProfileDetails()
     }
@@ -87,6 +96,7 @@ class FamilyMemberDetailActivity : AppCompatActivity() {
                 loadedSchoolOrWork = profileDoc.getString("schoolOrWork") ?: ""
                 loadedFavorites = profileDoc.getString("favorites") ?: ""
                 loadedNote = profileDoc.getString("note") ?: ""
+                loadedPhotoUrl = profileDoc.getString("photoUrl") ?: ""
 
                 tvName.text = loadedName
                 tvType.text = typeToHungarian(loadedType, loadedUserId)
@@ -94,6 +104,8 @@ class FamilyMemberDetailActivity : AppCompatActivity() {
                 tvSchoolOrWork.text = "Iskola / munkahely: $loadedSchoolOrWork"
                 tvFavorites.text = "Kedvencek: $loadedFavorites"
                 tvNote.text = "Megjegyzés: $loadedNote"
+
+                showProfileImage(loadedName, loadedPhotoUrl)
 
                 val hasUser = !loadedUserId.isNullOrEmpty()
 
@@ -125,6 +137,29 @@ class FamilyMemberDetailActivity : AppCompatActivity() {
                     }
                 }
             }
+    }
+
+    private fun showProfileImage(name: String, photoUrl: String) {
+        val initials = name.split(" ")
+            .filter { it.isNotBlank() }
+            .map { it.first() }
+            .joinToString("")
+            .ifBlank { "?" }
+
+        tvInitials.text = initials
+
+        if (photoUrl.isBlank()) {
+            imgProfile.visibility = View.GONE
+            tvInitials.visibility = View.VISIBLE
+        } else {
+            imgProfile.visibility = View.VISIBLE
+            tvInitials.visibility = View.GONE
+
+            Glide.with(this)
+                .load(photoUrl)
+                .circleCrop()
+                .into(imgProfile)
+        }
     }
 
     private fun typeToHungarian(type: String, userId: String?): String {
