@@ -35,6 +35,9 @@ class MainActivity : AppCompatActivity() {
         createFamilyButton = findViewById(R.id.btnCreateFamily)
         joinFamilyButton = findViewById(R.id.btnJoinFamily)
 
+        createFamilyButton.visibility = View.GONE
+        joinFamilyButton.visibility = View.GONE
+
         logoutButton.setOnClickListener {
             auth.signOut()
             val intent = Intent(this, LoginActivity::class.java)
@@ -74,6 +77,7 @@ class MainActivity : AppCompatActivity() {
             .addOnSuccessListener { document ->
                 val name = document.getString("name") ?: ""
                 val familyId = document.getString("familyId") ?: ""
+                val role = document.getString("role") ?: ""
 
                 welcomeText.text = "Szia $name!"
 
@@ -82,12 +86,19 @@ class MainActivity : AppCompatActivity() {
                     startActivity(intent)
                     finish()
                 } else {
-                    createFamilyButton.visibility = View.VISIBLE
                     joinFamilyButton.visibility = View.VISIBLE
+
+                    if (role == "parent") {
+                        createFamilyButton.visibility = View.VISIBLE
+                    } else {
+                        createFamilyButton.visibility = View.GONE
+                    }
                 }
             }
             .addOnFailureListener {
                 welcomeText.text = "Szia!"
+                createFamilyButton.visibility = View.GONE
+                joinFamilyButton.visibility = View.GONE
             }
     }
 }
