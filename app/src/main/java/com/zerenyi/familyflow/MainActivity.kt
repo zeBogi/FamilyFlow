@@ -12,6 +12,9 @@ import com.zerenyi.familyflow.ui.family.CreateFamilyActivity
 import com.zerenyi.familyflow.ui.family.FamilyDashboardActivity
 import com.zerenyi.familyflow.ui.family.JoinFamilyActivity
 import com.zerenyi.familyflow.ui.login.LoginActivity
+import com.zerenyi.familyflow.utils.EventValidatorManualTest
+import com.zerenyi.familyflow.utils.TimeUtilsManualTest
+import com.zerenyi.familyflow.utils.EventInputValidatorManualTest
 
 class MainActivity : AppCompatActivity() {
 
@@ -54,6 +57,9 @@ class MainActivity : AppCompatActivity() {
             val intent = Intent(this, JoinFamilyActivity::class.java)
             startActivity(intent)
         }
+//        TimeUtilsManualTest.runTests()
+//        EventValidatorManualTest.runTests()
+//        EventInputValidatorManualTest.runTests()
     }
 
     override fun onResume() {

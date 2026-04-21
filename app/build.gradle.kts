@@ -52,4 +52,16 @@ dependencies {
     implementation("com.github.bumptech.glide:glide:4.16.0")
     implementation("com.google.firebase:firebase-storage-ktx")
 
+    testImplementation(libs.junit)
+
+    androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.androidx.espresso.core)
+
+    androidTestImplementation("androidx.test:runner:1.5.2")
+    androidTestImplementation("androidx.test:rules:1.5.0")
+
+//    androidTestImplementation("androidx.test.espresso:espresso-intents:3.5.1")
+//    testImplementation("org.jetbrains.kotlin:kotlin-test:1.9.0")
+
+
 }
